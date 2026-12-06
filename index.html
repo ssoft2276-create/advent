@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Адвент-календарь (1 — 20)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="gate-overlay" style="
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #240606;
+  color: #e6c280;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 20px;
+  text-align: center;
+  font-family: inherit;
+">
+  <div style="font-size: 28px; font-weight: 800; letter-spacing: 1px;">бебебе</div>
+  <div style="font-size: 16px; opacity: 0.9;">Введи пароль, чтобы открыть календарь</div>
+  <input
+    id="gate-input"
+    type="text"
+    placeholder="Напиши ответ..."
+    autocomplete="off"
+    style="
+      padding: 10px 16px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: 2px solid #e6c280;
+      background: #3a0c0c;
+      color: #fff3d6;
+      outline: none;
+      width: 240px;
+      text-align: center;
+    "
+  />
+  <button
+    id="gate-btn"
+    type="button"
+    style="
+      padding: 10px 22px;
+      font-size: 15px;
+      font-weight: 700;
+      border-radius: 8px;
+      border: none;
+      background: #e6c280;
+      color: #240606;
+      cursor: pointer;
+    "
+  >Войти</button>
+  <div id="gate-error" style="min-height: 20px; font-size: 14px; color: #ff8a80;"></div>
+</div>
+
+<script>
+  (function () {
+    const overlay = document.getElementById('gate-overlay');
+    const input = document.getElementById('gate-input');
+    const btn = document.getElementById('gate-btn');
+    const errorEl = document.getElementById('gate-error');
+
+    if (sessionStorage.getItem('advent_unlocked') === '1') {
+      overlay.style.display = 'none';
+    }
+
+    function checkPass() {
+      const value = input.value.trim().toLowerCase();
+      if (value === 'бубубу') {
+        sessionStorage.setItem('advent_unlocked', '1');
+        overlay.style.display = 'none';
+      } else {
+        errorEl.textContent = 'Фу лох, подумай ещё';
+        input.value = '';
+        input.focus();
+      }
+    }
+
+    btn.addEventListener('click', checkPass);
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') checkPass();
+    });
+  })();
+</script>
+  <div class="page">
+    <header class="header">
+      <h1>АДВЕНТ КАЛЕНДАРЬ</h1>
+      <p class="subtitle">Открывай по одному окошку в день, все равно моя власть не позволит открыть больше.</p>
+      <div class="progress" id="progressText">Открыто: 0 из 20</div>
+    </header>
+
+    <main class="grid" id="calendarGrid" aria-label="Окошки с 1 по 20"></main>
+  </div>
+
+  <!-- Листок с сюрпризом при открытии доступного окошка -->
+  <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="modalClose" aria-label="Закрыть">✕</button>
+      <p class="modal-date" id="modalDate"></p>
+      <h2 class="modal-title" id="modalTitle"></h2>
+      <div class="modal-media" id="modalMedia"></div>
+      <p class="modal-text" id="modalText"></p>
+      <a class="modal-link" id="modalLink" href="#" target="_blank" rel="noopener noreferrer" hidden></a>
+    </div>
+  </div>
+
+  <!-- Листок-предупреждение, когда кликает на закрытое окошко раньше срока -->
+  <div class="warn-backdrop" id="warnBackdrop" aria-hidden="true">
+    <div class="warn-sheet" role="dialog" aria-modal="true" aria-labelledby="warnTitle">
+      <button class="modal-close" id="warnClose" aria-label="Закрыть">✕</button>
+      <p class="warn-tag"></p>
+      <h2 class="warn-title" id="warnTitle"></h2>
+      <p class="warn-text" id="warnText"></p>
+      <button class="warn-btn" id="warnOk" type="button">Как прикажешь</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

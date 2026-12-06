@@ -1,0 +1,499 @@
+:root {
+  --dark-red: #631112;
+  --gold: #E2BC7B;
+  --forest-green: #0B2616;
+  --light-beige: #EFEFEF;
+
+  --bg: #2a0708;
+  --ink: #0B2616;
+  --light-ink: #EFEFEF;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  background-color: var(--bg);
+  background-image: radial-gradient(rgba(226, 188, 123, 0.12) 1px, transparent 0);
+  background-size: 28px 28px;
+  color: var(--light-ink);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  padding: 28px 16px 64px;
+}
+
+.page {
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.header h1 {
+  font-size: clamp(1.75rem, 5vw, 2.75rem);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+
+.subtitle {
+  font-size: 0.92rem;
+  color: rgba(239, 239, 239, 0.86);
+  margin-bottom: 12px;
+}
+
+.progress {
+  display: none;
+}
+
+/* Плотная сетка: коробочки чуть выше/толще, часть растянута в ширину */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-auto-rows: 152px;
+  grid-auto-flow: dense;
+  gap: 14px;
+}
+
+.square {
+  position: relative;
+  height: 100%;
+  border: 1px solid rgba(239, 239, 239, 0.14);
+  border-radius: 6px;
+  padding: 12px 10px;
+  cursor: pointer;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 5px 0 rgba(10, 2, 3, 0.45);
+  transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease;
+}
+
+.square.is-wide {
+  grid-column: span 2;
+  padding: 14px 14px;
+}
+
+.square.is-tall {
+  grid-row: span 2;
+}
+
+.square:hover:not(.is-locked) {
+  transform: translateY(-3px);
+  filter: brightness(1.04);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 8px 0 rgba(10, 2, 3, 0.5);
+}
+
+.square.is-today {
+  box-shadow: 0 0 0 3px var(--gold), 0 0 22px rgba(226, 188, 123, 0.45), 0 5px 0 rgba(10, 2, 3, 0.45);
+}
+
+.square.is-opened::after {
+  content: "✓";
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  z-index: 3;
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.36);
+  color: #fff;
+}
+
+.square.is-locked {
+  opacity: 0.88;
+  cursor: not-allowed;
+}
+
+/* Цвета коробочек */
+.sq-green {
+  background-color: var(--forest-green);
+  color: var(--light-ink);
+}
+
+.sq-cream {
+  background-color: var(--light-beige);
+  color: var(--ink);
+}
+
+.sq-rust {
+  background-color: var(--dark-red);
+  color: var(--light-ink);
+}
+
+.sq-plum {
+  background-color: var(--gold);
+  color: var(--ink);
+}
+
+/* Узоры */
+.pat-dots {
+  background-image:
+    radial-gradient(rgba(226, 188, 123, 0.26) 2px, transparent 2px),
+    radial-gradient(rgba(226, 188, 123, 0.14) 1.5px, transparent 1.5px);
+  background-size: 22px 22px, 22px 22px;
+  background-position: 0 0, 11px 11px;
+}
+
+.pat-stripes {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(226, 188, 123, 0.18) 0,
+    rgba(226, 188, 123, 0.18) 8px,
+    transparent 8px,
+    transparent 18px
+  );
+}
+
+.pat-grid {
+  background-image:
+    linear-gradient(to right, rgba(11, 38, 22, 0.13) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(11, 38, 22, 0.13) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+.pat-cross {
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      rgba(226, 188, 123, 0.14) 0,
+      rgba(226, 188, 123, 0.14) 6px,
+      transparent 6px,
+      transparent 16px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(226, 188, 123, 0.14) 0,
+      rgba(226, 188, 123, 0.14) 6px,
+      transparent 6px,
+      transparent 16px
+    );
+}
+
+.sq-num {
+  position: relative;
+  z-index: 2;
+  font-size: clamp(1.55rem, 3.6vw, 2.45rem);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.sq-art {
+  position: relative;
+  z-index: 2;
+  max-height: 54px;
+  max-width: 72%;
+  object-fit: contain;
+}
+
+.sq-label {
+  position: relative;
+  z-index: 2;
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1.15;
+  opacity: 0.94;
+}
+
+/* Отсчёт в виде маленькой бумажной пометки без круглой капсулы */
+.sq-timer {
+  position: relative;
+  z-index: 2;
+  margin-top: 3px;
+  padding: 2px 6px;
+  border-radius: 2px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  background: rgba(239, 239, 239, 0.78);
+  color: var(--dark-red);
+  border-left: 2px solid var(--dark-red);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+}
+
+/* Листок бумаги при открытии окошка */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(16, 4, 5, 0.72);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  z-index: 30;
+}
+
+.modal-backdrop.is-open {
+  display: flex;
+}
+
+.modal {
+  position: relative;
+  width: 100%;
+  max-width: 470px;
+  max-height: 88vh;
+  overflow-y: auto;
+  transform: rotate(-0.7deg);
+  background-color: var(--light-beige);
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 29px,
+      rgba(99, 17, 18, 0.12) 29px,
+      rgba(99, 17, 18, 0.12) 30px
+    ),
+    radial-gradient(rgba(11, 38, 22, 0.05) 1px, transparent 0);
+  background-size: 100% 30px, 19px 19px;
+  color: var(--ink);
+  border-radius: 2px 6px 8px 3px;
+  padding: 36px 26px 26px;
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.48),
+    0 2px 0 rgba(255, 255, 255, 0.85) inset;
+}
+
+.modal::before {
+  content: "•     •     •     •     •     •";
+  position: absolute;
+  top: 8px;
+  left: 22px;
+  font-size: 0.75rem;
+  letter-spacing: 0.25em;
+  color: rgba(99, 17, 18, 0.35);
+  pointer-events: none;
+}
+
+.modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(11, 38, 22, 0.28);
+  background: var(--light-beige);
+  color: var(--ink);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.modal-close:hover {
+  background: var(--forest-green);
+  color: var(--light-ink);
+}
+
+.modal-date {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--dark-red);
+  background: rgba(239, 239, 239, 0.9);
+  padding: 1px 6px;
+  margin-bottom: 8px;
+}
+
+.modal-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+  background: rgba(239, 239, 239, 0.85);
+  display: inline-block;
+  padding: 0 4px;
+  margin-bottom: 14px;
+}
+
+.modal-media:empty {
+  display: none;
+}
+
+.modal-media img {
+  display: block;
+  width: 100%;
+  max-height: 270px;
+  object-fit: cover;
+  border-radius: 3px;
+  border: 6px solid #fffdf9;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  margin-bottom: 16px;
+}
+
+.modal-text {
+  font-family: Georgia, "Times New Roman", serif;
+  white-space: pre-line;
+  font-size: 1.02rem;
+  line-height: 30px;
+  color: var(--ink);
+  margin-bottom: 18px;
+}
+
+.modal-link {
+  display: inline-block;
+  padding: 8px 16px;
+  border-radius: 4px;
+  background: var(--forest-green);
+  color: var(--light-ink);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.modal-link:hover {
+  background: var(--dark-red);
+}
+
+.modal-link:empty,
+.modal-link[hidden] {
+  display: none;
+}
+
+.toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  background: var(--light-beige);
+  color: var(--ink);
+  border: 1px solid rgba(11, 38, 22, 0.25);
+  font-weight: 700;
+  padding: 10px 18px;
+  border-radius: 4px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 40;
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+@media (max-width: 760px) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: 126px;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: 112px;
+    gap: 8px;
+  }
+  .modal {
+    transform: none;
+    padding: 32px 18px 20px;
+  }
+  .sq-timer {
+    font-size: 0.58rem;
+    padding: 1px 4px;
+  }
+}
+/* Окошко-предупреждение (листок с руганью за нетерпение) */
+.warn-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(16, 4, 5, 0.72);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  z-index: 35;
+}
+
+.warn-backdrop.is-open {
+  display: flex;
+}
+
+.warn-sheet {
+  position: relative;
+  width: 100%;
+  max-width: 390px;
+  transform: rotate(1.2deg);
+  background-color: var(--light-beige);
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 27px,
+      rgba(99, 17, 18, 0.14) 27px,
+      rgba(99, 17, 18, 0.14) 28px
+    );
+  background-size: 100% 28px;
+  color: var(--ink);
+  border: 2px solid var(--dark-red);
+  border-radius: 3px 7px 5px 4px;
+  padding: 26px 22px 22px;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.48);
+}
+
+.warn-tag {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--dark-red);
+  margin-bottom: 6px;
+}
+
+.warn-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+  margin-bottom: 10px;
+  padding-right: 28px;
+}
+
+.warn-text {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 0.98rem;
+  line-height: 28px;
+  color: var(--ink);
+  margin-bottom: 16px;
+}
+
+.warn-btn {
+  display: inline-block;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 4px;
+  background: var(--dark-red);
+  color: var(--light-ink);
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.warn-btn:hover {
+  background: var(--forest-green);
+}
+
+@media (max-width: 480px) {
+  .warn-sheet {
+    transform: none;
+  }
+}
