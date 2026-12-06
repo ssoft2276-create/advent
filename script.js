@@ -7,11 +7,11 @@ const WIDE_NUMS = new Set([2, 5, 8, 12, 15, 19]);
 
 // Доступные цвета (color): "sq-green" | "sq-cream" | "sq-rust" | "sq-plum"
 // Доступные узоры (pat): "" | "pat-dots" | "pat-stripes" | "pat-grid" | "pat-cross"
-// sqImage — картинка на самом окошке (например "images/tree.png")
+// sqImage — картинка на самом окошке (например "images/tree.webp")
 // sqLabel — подпись под номером (если пусто "", будет дата вроде "6 дек")
 // image   — картинка внутри открытого листка (например "images/day1.jpg")
 const DAYS = [
-  { num: 1,  unlockDay: 6,  color: "sq-green", pat: "pat-dots",    sqImage: "", sqLabel: "", title: "Сегодня Миколайчик и к тебе пришел", text: "Ты себя хорошо вел в этом году, так что он тебе принес подарок. Но не радуйся, другие дни будут не такие щедрые.", image: "", linkText: "", linkUrl: "" },
+  { num: 1,  unlockDay: 6,  color: "sq-green", pat: "pat-dots",    sqImage: "", sqLabel: "", title: "Сегодня Миколайчик и к тебе пришел", text: "Ты себя хорошо вел в этом году, так что он тебе принес подарок. Но не радуйся, другие дни будут не такие щедрые. ", image: "", linkText: "", linkUrl: "" },
   { num: 2,  unlockDay: 7,  color: "sq-cream", pat: "pat-grid",    sqImage: "", sqLabel: "", title: "Окошко №2", text: "Этот сюрприз ещё готовится — загляни сюда 7 декабря по времени UK.", image: "", linkText: "", linkUrl: "" },
   { num: 3,  unlockDay: 8,  color: "sq-green", pat: "pat-cross",   sqImage: "", sqLabel: "", title: "Окошко №3", text: "Этот сюрприз ещё готовится — загляни сюда 8 декабря по времени UK.", image: "", linkText: "", linkUrl: "" },
   { num: 4,  unlockDay: 9,  color: "sq-rust",  pat: "pat-stripes", sqImage: "", sqLabel: "", title: "Окошко №4", text: "Этот сюрприз ещё готовится — загляни сюда 9 декабря по времени UK.", image: "", linkText: "", linkUrl: "" },
@@ -32,6 +32,16 @@ const DAYS = [
   { num: 19, unlockDay: 24, color: "sq-cream", pat: "pat-dots",    sqImage: "", sqLabel: "", title: "Сочельник", text: "Этот сюрприз ещё готовится — загляни сюда 24 декабря по времени UK.", image: "", linkText: "", linkUrl: "" },
   { num: 20, unlockDay: 25, color: "sq-green", pat: "pat-cross",   sqImage: "", sqLabel: "", title: "С Рождеством!", text: "Этот сюрприз ещё готовится — загляни сюда 25 декабря по времени UK.", image: "", linkText: "", linkUrl: "" }
 ];
+
+// Фиксированный порядок вразнобой, чтобы карточки не прыгали при каждом клике
+const SHUFFLED_ORDER = (() => {
+  const list = [...DAYS];
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  return list;
+})();
 
 const gridEl = document.getElementById("calendarGrid");
 const progressEl = document.getElementById("progressText");
@@ -200,7 +210,7 @@ function renderGrid() {
   const countdownTargetNum = getCountdownTargetNum(openedSet);
   gridEl.innerHTML = "";
 
-  DAYS.forEach((item) => {
+  SHUFFLED_ORDER.forEach((item) => {
     const unlocked = isItemUnlocked(item);
     const isToday = isItemToday(item);
     const isOpened = openedSet.has(item.num);

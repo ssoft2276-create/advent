@@ -5,107 +5,445 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Адвент-календарь (1 — 20)</title>
   <link rel="stylesheet" href="style.css" />
-</head>
-<body>
-<div id="gate-overlay" style="
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  background: #240606;
-  color: #e6c280;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  padding: 20px;
-  text-align: center;
-  font-family: inherit;
-">
-  <div style="font-size: 28px; font-weight: 800; letter-spacing: 1px;">бебебе</div>
-  <div style="font-size: 16px; opacity: 0.9;">Введи пароль, чтобы открыть календарь</div>
-  <input
-    id="gate-input"
-    type="text"
-    placeholder="Напиши ответ..."
-    autocomplete="off"
-    style="
-      padding: 10px 16px;
-      font-size: 16px;
-      border-radius: 8px;
-      border: 2px solid #e6c280;
-      background: #3a0c0c;
-      color: #fff3d6;
-      outline: none;
-      width: 240px;
-      text-align: center;
-    "
-  />
-  <button
-    id="gate-btn"
-    type="button"
-    style="
-      padding: 10px 22px;
-      font-size: 15px;
-      font-weight: 700;
-      border-radius: 8px;
-      border: none;
-      background: #e6c280;
-      color: #240606;
-      cursor: pointer;
-    "
-  >Войти</button>
-  <div id="gate-error" style="min-height: 20px; font-size: 14px; color: #ff8a80;"></div>
-</div>
-
-<script>
-  (function () {
-    const overlay = document.getElementById('gate-overlay');
-    const input = document.getElementById('gate-input');
-    const btn = document.getElementById('gate-btn');
-    const errorEl = document.getElementById('gate-error');
-
-    if (sessionStorage.getItem('advent_unlocked') === '1') {
-      overlay.style.display = 'none';
+  <style>
+    /* Увеличение кнопок при наведении */
+    button,
+    [role="button"] {
+      transition: transform 0.16s ease-out;
     }
 
-    function checkPass() {
-      const value = input.value.trim().toLowerCase();
-      if (value === 'бубубу') {
-        sessionStorage.setItem('advent_unlocked', '1');
-        overlay.style.display = 'none';
-      } else {
-        errorEl.textContent = 'Фу лох, подумай ещё';
-        input.value = '';
-        input.focus();
+    button:not(.deal-no-grow):not(.runaway-letter):hover,
+    [role="button"]:not(.deal-no-grow):not(.runaway-letter):hover {
+      transform: scale(1.06);
+    }
+
+    /* Обычная аккуратная кнопка письма нормального размера */
+    .runaway-letter-wrap {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 10px auto 4px;
+      z-index: 40;
+    }
+
+    .runaway-hint {
+      font-size: 12px;
+      color: var(--gold);
+      opacity: 0;
+      margin-bottom: 5px;
+      transition: opacity 0.15s ease;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .runaway-letter-wrap:hover .runaway-hint {
+      opacity: 0.92;
+    }
+
+    .runaway-letter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 185px;
+      padding: 9px 22px;
+      border-radius: 6px;
+      border: 1px solid rgba(226, 188, 123, 0.45);
+      background-color: var(--dark-red);
+      color: var(--light-ink);
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.9rem;
+      letter-spacing: 0.01em;
+      box-shadow: 0 3px 0 rgba(10, 2, 3, 0.45);
+      cursor: pointer;
+      transition: transform 0.14s ease-out, background-color 0.15s ease, border-color 0.15s ease;
+      user-select: none;
+    }
+
+    .runaway-letter:hover {
+      background-color: #781517;
+      border-color: rgba(226, 188, 123, 0.75);
+    }
+
+    /* Приподнимаем фоновые кнопки, чтобы ничего не мешало клику */
+    .bg-easter-item {
+      z-index: 20 !important;
+      pointer-events: auto !important;
+    }
+
+    /* Конверт с открыткой при открытии окошка */
+    #modalBackdrop .envelope-stage {
+      position: relative;
+      width: 100%;
+      max-width: 470px;
+      padding: 22px 16px 20px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #6e1d1b 0%, #862623 100%);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.6);
+      animation: envelopePop 0.2s ease-out;
+    }
+
+    @keyframes envelopePop {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
       }
     }
 
-    btn.addEventListener('click', checkPass);
-    input.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') checkPass();
-    });
-  })();
-</script>
+    #modalBackdrop .envelope-bow {
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 12;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    #modalBackdrop .envelope-bow-loop {
+      width: 34px;
+      height: 22px;
+      background: #7b2421;
+      border: 2px solid #531412;
+      border-radius: 50% 50% 20% 50%;
+      box-shadow: inset 0 2px 4px rgba(255, 215, 195, 0.22);
+    }
+
+    #modalBackdrop .envelope-bow-loop.right {
+      border-radius: 50% 50% 50% 20%;
+    }
+
+    #modalBackdrop .envelope-bow-knot {
+      width: 14px;
+      height: 16px;
+      margin: 0 -4px;
+      background: #8b2a26;
+      border: 2px solid #531412;
+      border-radius: 4px;
+      z-index: 2;
+    }
+
+    #modalBackdrop .modal {
+      position: relative;
+      width: 100%;
+      max-width: none;
+      max-height: 80vh;
+      overflow-y: auto;
+      transform: none;
+      background: #faebd4;
+      background-image: none;
+      color: #4f1b17;
+      border-radius: 12px;
+      padding: 28px 22px 22px;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    }
+
+    #modalBackdrop .modal::before {
+      display: none;
+    }
+
+    #modalBackdrop .card-sparkle {
+      position: absolute;
+      color: #d7a659;
+      font-size: 16px;
+      line-height: 1;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    #modalBackdrop .card-sparkle.s1 { top: 18px; left: 20px; }
+    #modalBackdrop .card-sparkle.s2 { top: 44px; right: 20px; font-size: 19px; }
+    #modalBackdrop .card-sparkle.s3 { bottom: 26px; left: 22px; font-size: 15px; }
+
+    #modalBackdrop .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 10;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(90, 25, 22, 0.28);
+      background: rgba(250, 235, 212, 0.92);
+      color: #4f1b17;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    #modalBackdrop .modal-close:hover {
+      background: #7c2420;
+      color: #fff6e8;
+    }
+
+    #modalBackdrop .modal-date {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #7c2420;
+      background: transparent;
+      padding: 0;
+      margin-bottom: 6px;
+    }
+
+    #modalBackdrop .modal-title {
+      display: block;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      line-height: 1.25;
+      color: #5a1916;
+      background: transparent;
+      padding: 0;
+      margin-bottom: 12px;
+    }
+
+    #modalBackdrop .modal-media img {
+      display: block;
+      width: 100%;
+      max-height: 250px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 4px solid #fff8ed;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+      margin-bottom: 14px;
+    }
+
+    #modalBackdrop .modal-text {
+      font-family: system-ui, -apple-system, sans-serif;
+      white-space: pre-line;
+      font-size: 0.98rem;
+      line-height: 1.5;
+      color: #5b2822;
+      max-width: 350px;
+      margin: 0 auto 16px;
+    }
+
+    #modalBackdrop .card-divider {
+      height: 1px;
+      background: rgba(90, 25, 22, 0.16);
+      max-width: 340px;
+      margin: 0 auto 14px;
+    }
+
+    #modalBackdrop .modal-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 22px;
+      border-radius: 999px;
+      background: #7c2420;
+      color: #fff6e8;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 4px 12px rgba(90, 25, 22, 0.25);
+    }
+
+    #modalBackdrop .modal-link:hover {
+      background: #611916;
+    }
+
+    #modalBackdrop .modal-link:empty,
+    #modalBackdrop .modal-link[hidden] {
+      display: none;
+    }
+
+    #modalBackdrop .envelope-gift-box {
+      position: absolute;
+      right: 10px;
+      bottom: 6px;
+      z-index: 12;
+      width: 44px;
+      height: 38px;
+      background: #f5dfc0;
+      border: 1.5px solid #531412;
+      border-radius: 5px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+    }
+
+    #modalBackdrop .envelope-gift-box::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 8px;
+      background: #7c2420;
+    }
+
+    #modalBackdrop .envelope-gift-box::after {
+      content: "";
+      position: absolute;
+      left: -3px;
+      right: -3px;
+      top: -6px;
+      height: 10px;
+      background: #f8e7ce;
+      border: 1.5px solid #531412;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Три приглушённые кнопки на фоне (расставляются случайно при загрузке) -->
+  <div class="bg-easter-layer" aria-hidden="false">
+    <button
+      type="button"
+      class="bg-easter-item deal-no-grow"
+      data-easter="Бубубу бебебе"
+    >обрывок</button>
+
+    <button
+      type="button"
+      class="bg-easter-item deal-no-grow"
+      data-easter="Абалдеть ты внимательный"
+    >заметка</button>
+
+    <button
+      type="button"
+      class="bg-easter-item deal-no-grow"
+      data-easter="Я пока не придумала, может тут чет будет еще"
+    >клочок</button>
+  </div>
+
+  <!-- Экран входа по паролю -->
+  <div id="gate-overlay" style="
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: #240606;
+    color: #e6c280;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 20px;
+    text-align: center;
+    font-family: inherit;
+  ">
+    <div style="font-size: 28px; font-weight: 800; letter-spacing: 1px;">бебебе</div>
+    <div style="font-size: 16px; opacity: 0.9;">Введи пароль, чтобы открыть календарь</div>
+    <input
+      id="gate-input"
+      type="text"
+      placeholder="Напиши ответ..."
+      autocomplete="off"
+      style="
+        padding: 10px 16px;
+        font-size: 16px;
+        border-radius: 8px;
+        border: 2px solid #e6c280;
+        background: #3a0c0c;
+        color: #fff3d6;
+        outline: none;
+        width: 240px;
+        text-align: center;
+      "
+    />
+    <button
+      id="gate-btn"
+      type="button"
+      class="deal-no-grow"
+      style="
+        padding: 10px 22px;
+        font-size: 15px;
+        font-weight: 700;
+        border-radius: 8px;
+        border: none;
+        background: #e6c280;
+        color: #240606;
+        cursor: pointer;
+      "
+    >Войти</button>
+    <div id="gate-error" style="min-height: 20px; font-size: 14px; color: #ff8a80;"></div>
+  </div>
+
+  <script>
+    (function () {
+      const overlay = document.getElementById('gate-overlay');
+      const input = document.getElementById('gate-input');
+      const btn = document.getElementById('gate-btn');
+      const errorEl = document.getElementById('gate-error');
+
+      if (sessionStorage.getItem('advent_unlocked') === '1') {
+        overlay.style.display = 'none';
+      }
+
+      function checkPass() {
+        const value = input.value.trim().toLowerCase();
+        if (value === 'бубубу') {
+          sessionStorage.setItem('advent_unlocked', '1');
+          overlay.style.display = 'none';
+        } else {
+          errorEl.textContent = 'Фу лох, подумай ещё';
+          input.value = '';
+          input.focus();
+        }
+      }
+
+      btn.addEventListener('click', checkPass);
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') checkPass();
+      });
+    })();
+  </script>
+
   <div class="page">
     <header class="header">
       <h1>АДВЕНТ КАЛЕНДАРЬ</h1>
       <p class="subtitle">Открывай по одному окошку в день, все равно моя власть не позволит открыть больше.</p>
       <div class="progress" id="progressText">Открыто: 0 из 20</div>
+
+      <!-- Убегающее письмо при наведении -->
+      <div class="runaway-letter-wrap">
+        <div class="runaway-hint">бебебе не поймаешь</div>
+        <button
+          id="runawayLetterBtn"
+          type="button"
+          class="runaway-letter"
+        >Секретное письмо</button>
+      </div>
     </header>
 
     <main class="grid" id="calendarGrid" aria-label="Окошки с 1 по 20"></main>
   </div>
 
-  <!-- Листок с сюрпризом при открытии доступного окошка -->
+  <!-- Конверт с сюрпризом при открытии доступного окошка -->
   <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-      <button class="modal-close" id="modalClose" aria-label="Закрыть">✕</button>
-      <p class="modal-date" id="modalDate"></p>
-      <h2 class="modal-title" id="modalTitle"></h2>
-      <div class="modal-media" id="modalMedia"></div>
-      <p class="modal-text" id="modalText"></p>
-      <a class="modal-link" id="modalLink" href="#" target="_blank" rel="noopener noreferrer" hidden></a>
+    <div class="envelope-stage">
+      <div class="envelope-bow" aria-hidden="true">
+        <span class="envelope-bow-loop"></span>
+        <span class="envelope-bow-knot"></span>
+        <span class="envelope-bow-loop right"></span>
+      </div>
+
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <button class="modal-close deal-no-grow" id="modalClose" aria-label="Закрыть">✕</button>
+        <span class="card-sparkle s1" aria-hidden="true">✦</span>
+        <span class="card-sparkle s2" aria-hidden="true">✦</span>
+        <span class="card-sparkle s3" aria-hidden="true">✦</span>
+
+        <p class="modal-date" id="modalDate"></p>
+        <h2 class="modal-title" id="modalTitle"></h2>
+        <div class="modal-media" id="modalMedia"></div>
+        <p class="modal-text" id="modalText"></p>
+        <div class="card-divider" aria-hidden="true"></div>
+        <a class="modal-link deal-no-grow" id="modalLink" href="#" target="_blank" rel="noopener noreferrer" hidden></a>
+      </div>
+
+      <div class="envelope-gift-box" aria-hidden="true"></div>
     </div>
   </div>
 
@@ -116,10 +454,256 @@
       <p class="warn-tag"></p>
       <h2 class="warn-title" id="warnTitle"></h2>
       <p class="warn-text" id="warnText"></p>
-      <button class="warn-btn" id="warnOk" type="button">Как прикажешь</button>
+      <div class="warn-actions">
+        <button class="warn-btn" id="warnOk" type="button">Как прикажешь</button>
+        <button class="deal-trigger-btn" id="openDealFromWarn" type="button">Договориться</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Окно "договориться" в стиле ошибки в цвет сайта -->
+  <div
+    id="deal-modal"
+    style="
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      background: rgba(16, 2, 2, 0.88);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    "
+  >
+    <div
+      id="deal-box"
+      style="
+        width: 100%;
+        max-width: 520px;
+        background: #240606;
+        color: #e6c280;
+        border: 2px solid #e6c280;
+        border-radius: 10px;
+        padding: 24px;
+        box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
+        font-family: Consolas, 'Courier New', monospace, inherit;
+        line-height: 1.5;
+      "
+    >
+      <!-- Шаг 1: "Экран ошибки" с вопросом -->
+      <div id="deal-step-1">
+        <div style="font-size: 13px; opacity: 0.75; margin-bottom: 10px;">
+          :( SYSTEM_DEAL_ERROR // 0x0000BEBEBE
+        </div>
+        <div style="font-size: 20px; font-weight: 700; margin-bottom: 12px;">
+          Ну че, будем торговаться?
+        </div>
+        <p style="font-size: 14px; opacity: 0.9; margin: 0 0 18px;">
+          Ну выбирай
+        </p>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+          <button
+            type="button"
+            class="deal-choice-btn deal-no-grow"
+            style="
+              flex: 1 1 180px;
+              padding: 10px 14px;
+              border-radius: 7px;
+              border: 1px solid #e6c280;
+              background: #3a0c0c;
+              color: #fff3d6;
+              font-weight: 700;
+              cursor: pointer;
+            "
+          >
+            Деньги
+          </button>
+          <button
+            type="button"
+            class="deal-choice-btn deal-no-grow"
+            style="
+              flex: 1 1 180px;
+              padding: 10px 14px;
+              border-radius: 7px;
+              border: 1px solid #e6c280;
+              background: #3a0c0c;
+              color: #fff3d6;
+              font-weight: 700;
+              cursor: pointer;
+            "
+          >
+            Ножки
+          </button>
+        </div>
+      </div>
+
+      <!-- Шаг 2: "Ладна уговорил" -->
+      <div id="deal-step-2" style="display: none;">
+        <div style="font-size: 13px; opacity: 0.75; margin-bottom: 10px;">
+          NEGOTIATION_ACCEPTED // STATUS_OK
+        </div>
+        <div style="font-size: 20px; font-weight: 700; margin-bottom: 12px;">
+          Ладна, уговорил
+        </div>
+        <p id="deal-chosen-text" style="font-size: 14px; opacity: 0.9; margin: 0 0 18px;">
+          Ладна, уговорил.
+        </p>
+        <button
+          id="deal-go-btn"
+          type="button"
+          class="deal-no-grow"
+          style="
+            padding: 10px 18px;
+            border-radius: 7px;
+            border: none;
+            background: #e6c280;
+            color: #240606;
+            font-weight: 800;
+            cursor: pointer;
+          "
+        >
+          К окошку
+        </button>
+      </div>
+
+      <!-- Шаг 3: Подстава + бонус-компенсация -->
+      <div id="deal-step-3" style="display: none;">
+        <div style="font-size: 13px; opacity: 0.75; margin-bottom: 10px;">
+          PLOT_TWIST // COMPENSATION_ISSUED
+        </div>
+        <div style="font-size: 22px; font-weight: 800; margin-bottom: 12px;">
+          Ахахаха наебала
+        </div>
+        <p style="font-size: 15px; margin: 0 0 14px;">
+          Окошко не наебать, но за попытку компенсация полагается
+        </p>
+        <div
+          style="
+            padding: 12px 14px;
+            border-radius: 8px;
+            background: #3a0c0c;
+            border: 1px dashed #e6c280;
+            color: #fff3d6;
+            margin-bottom: 18px;
+            font-size: 14px;
+          "
+        >
+          Деньги конечно предложить не могу, но дарю тебе купон на ножки
+        </div>
+        <button
+          id="deal-close-btn"
+          type="button"
+          class="deal-no-grow"
+          style="
+            padding: 10px 18px;
+            border-radius: 7px;
+            border: 1px solid #e6c280;
+            background: transparent;
+            color: #e6c280;
+            font-weight: 700;
+            cursor: pointer;
+          "
+        >
+         Назад
+        </button>
+      </div>
     </div>
   </div>
 
   <script src="script.js"></script>
+
+  <script>
+    (function () {
+      // 1. Модалка "договориться"
+      const modal = document.getElementById('deal-modal');
+      const step1 = document.getElementById('deal-step-1');
+      const step2 = document.getElementById('deal-step-2');
+      const step3 = document.getElementById('deal-step-3');
+      const chosenText = document.getElementById('deal-chosen-text');
+      const goBtn = document.getElementById('deal-go-btn');
+      const closeBtn = document.getElementById('deal-close-btn');
+      const openDealFromWarn = document.getElementById('openDealFromWarn');
+      const warnOk = document.getElementById('warnOk');
+
+      function openDealModal() {
+        step1.style.display = 'block';
+        step2.style.display = 'none';
+        step3.style.display = 'none';
+        modal.style.display = 'flex';
+      }
+
+      if (openDealFromWarn) {
+        openDealFromWarn.addEventListener('click', function () {
+          if (warnOk) warnOk.click();
+          openDealModal();
+        });
+      }
+
+      document.querySelectorAll('.deal-choice-btn').forEach(function (choiceBtn) {
+        choiceBtn.addEventListener('click', function () {
+          chosenText.textContent = 'Пропускаю';
+          step1.style.display = 'none';
+          step2.style.display = 'block';
+        });
+      });
+
+      goBtn.addEventListener('click', function () {
+        step2.style.display = 'none';
+        step3.style.display = 'block';
+      });
+
+      closeBtn.addEventListener('click', function () {
+        modal.style.display = 'none';
+      });
+
+      // 2. Убегающее письмо при наведении
+      const letterBtn = document.getElementById('runawayLetterBtn');
+      if (letterBtn) {
+        let escapes = 0;
+        const maxEscapes = 8;
+
+        function flee() {
+          if (escapes >= maxEscapes) return;
+          escapes += 1;
+          const dx = Math.round((Math.random() * 2 - 1) * 110);
+          const dy = Math.round((Math.random() * 2 - 1) * 45);
+          letterBtn.style.transform = `translate(${dx}px, ${dy}px)`;
+        }
+
+        letterBtn.addEventListener('mouseenter', flee);
+        letterBtn.addEventListener('click', function () {
+          letterBtn.style.transform = 'translate(0px, 0px)';
+          escapes = 0;
+          alert('Вот сучка, поймал. Но тут нету ниче)))');
+        });
+      }
+
+      // 3. Случайная расстановка трёх приглушённых кнопок на фоне
+      const spots = [
+        { top: '12%', left: '5%' },
+        { top: '24%', left: '78%' },
+        { top: '76%', left: '12%' },
+        { top: '82%', left: '74%' },
+        { top: '52%', left: '4%' },
+        { top: '58%', left: '84%' }
+      ];
+      const shuffledSpots = [...spots].sort(() => Math.random() - 0.5);
+      document.querySelectorAll('.bg-easter-item').forEach((item, idx) => {
+        const pos = shuffledSpots[idx % shuffledSpots.length];
+        item.style.top = pos.top;
+        item.style.left = pos.left;
+        item.style.right = 'auto';
+        item.style.bottom = 'auto';
+      });
+
+      // 4. Надёжный клик по кнопкам на фоне через делегирование
+      document.addEventListener('click', function (e) {
+        const item = e.target.closest('.bg-easter-item');
+        if (!item) return;
+        const msg = item.getAttribute('data-easter') || 'Найдено!';
+        alert(msg);
+      });
+    })();
+  </script>
 </body>
 </html>
