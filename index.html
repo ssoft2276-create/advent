@@ -6,7 +6,6 @@
   <title>Адвент-календарь (1 — 20)</title>
   <link rel="stylesheet" href="style.css" />
   <style>
-    /* Увеличение кнопок при наведении */
     button,
     [role="button"] {
       transition: transform 0.16s ease-out;
@@ -17,7 +16,6 @@
       transform: scale(1.06);
     }
 
-    /* Обычная аккуратная кнопка письма нормального размера */
     .runaway-letter-wrap {
       position: relative;
       display: inline-flex;
@@ -66,190 +64,146 @@
       border-color: rgba(226, 188, 123, 0.75);
     }
 
-    /* Приподнимаем фоновые кнопки, чтобы ничего не мешало клику */
     .bg-easter-item {
       z-index: 20 !important;
       pointer-events: auto !important;
     }
 
-    /* Конверт с открыткой при открытии окошка */
-    #modalBackdrop .envelope-stage {
+    /* Большой открытый конверт: надпись выше, текст и интерактив по центру внутри белых полей */
+    #modalBackdrop .open-envelope-modal {
       position: relative;
-      width: 100%;
-      max-width: 470px;
-      padding: 22px 16px 20px;
-      border-radius: 16px;
-      background: linear-gradient(180deg, #6e1d1b 0%, #862623 100%);
-      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.6);
-      animation: envelopePop 0.2s ease-out;
-    }
-
-    @keyframes envelopePop {
-      from {
-        opacity: 0;
-        transform: translateY(10px) scale(0.97);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
-
-    #modalBackdrop .envelope-bow {
-      position: absolute;
-      top: -11px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 12;
+      width: min(94vw, 820px);
+      aspect-ratio: 1 / 1.04;
+      max-height: 94vh;
       display: flex;
       align-items: center;
       justify-content: center;
-      pointer-events: none;
+      animation: openEnvAppear 0.24s ease-out;
     }
 
-    #modalBackdrop .envelope-bow-loop {
-      width: 34px;
-      height: 22px;
-      background: #7b2421;
-      border: 2px solid #531412;
-      border-radius: 50% 50% 20% 50%;
-      box-shadow: inset 0 2px 4px rgba(255, 215, 195, 0.22);
+    @keyframes openEnvAppear {
+      from {
+        opacity: 0;
+        transform: scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
     }
 
-    #modalBackdrop .envelope-bow-loop.right {
-      border-radius: 50% 50% 50% 20%;
-    }
-
-    #modalBackdrop .envelope-bow-knot {
-      width: 14px;
-      height: 16px;
-      margin: 0 -4px;
-      background: #8b2a26;
-      border: 2px solid #531412;
-      border-radius: 4px;
-      z-index: 2;
-    }
-
-    #modalBackdrop .modal {
-      position: relative;
-      width: 100%;
-      max-width: none;
-      max-height: 80vh;
-      overflow-y: auto;
-      transform: none;
-      background: #faebd4;
-      background-image: none;
-      color: #4f1b17;
-      border-radius: 12px;
-      padding: 28px 22px 22px;
-      text-align: center;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
-    }
-
-    #modalBackdrop .modal::before {
-      display: none;
-    }
-
-    #modalBackdrop .card-sparkle {
+    #modalBackdrop .open-envelope-bg-img {
       position: absolute;
-      color: #d7a659;
-      font-size: 16px;
-      line-height: 1;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
       pointer-events: none;
-      user-select: none;
+      filter: drop-shadow(0 24px 55px rgba(0, 0, 0, 0.72));
     }
 
-    #modalBackdrop .card-sparkle.s1 { top: 18px; left: 20px; }
-    #modalBackdrop .card-sparkle.s2 { top: 44px; right: 20px; font-size: 19px; }
-    #modalBackdrop .card-sparkle.s3 { bottom: 26px; left: 22px; font-size: 15px; }
+    #modalBackdrop .open-envelope-content {
+      position: relative;
+      z-index: 2;
+      box-sizing: border-box;
+      width: 56%;
+      max-height: 64%;
+      margin-top: -12%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 2px 14px 12px;
+      text-align: center;
+      color: #3d1814;
+      scrollbar-width: thin;
+      transition: opacity 0.18s ease;
+    }
 
     #modalBackdrop .modal-close {
       position: absolute;
-      top: 12px;
-      right: 12px;
+      top: 4.5%;
+      right: 11.5%;
       z-index: 10;
-      width: 30px;
-      height: 30px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
-      border: 1px solid rgba(90, 25, 22, 0.28);
-      background: rgba(250, 235, 212, 0.92);
-      color: #4f1b17;
-      font-size: 0.9rem;
+      border: 1.5px solid #b8423b;
+      background: rgba(255, 250, 240, 0.96);
+      color: #5a1916;
+      font-size: 1rem;
+      font-weight: 700;
       cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.24);
     }
 
     #modalBackdrop .modal-close:hover {
-      background: #7c2420;
-      color: #fff6e8;
+      background: #b8423b;
+      color: #fffaf0;
     }
 
     #modalBackdrop .modal-date {
-      display: inline-block;
-      font-size: 0.78rem;
+      display: block;
+      font-size: 0.82rem;
       font-weight: 700;
       letter-spacing: 0.04em;
-      color: #7c2420;
-      background: transparent;
-      padding: 0;
+      color: #9e2d27;
+      margin-top: -6px;
       margin-bottom: 6px;
     }
 
     #modalBackdrop .modal-title {
       display: block;
+      max-width: 100%;
+      overflow-wrap: break-word;
       font-family: Georgia, "Times New Roman", serif;
-      font-size: 1.45rem;
+      font-size: clamp(1.05rem, 2vw, 1.36rem);
       font-weight: 700;
-      line-height: 1.25;
-      color: #5a1916;
-      background: transparent;
-      padding: 0;
-      margin-bottom: 12px;
+      line-height: 1.28;
+      color: #3d1814;
+      margin: 0 auto 10px;
+    }
+
+    #modalBackdrop .modal-media {
+      max-width: 100%;
+      margin: 0 auto;
     }
 
     #modalBackdrop .modal-media img {
       display: block;
-      width: 100%;
-      max-height: 250px;
+      max-width: 100%;
+      max-height: 175px;
+      width: auto;
+      margin: 0 auto 10px;
       object-fit: cover;
-      border-radius: 8px;
-      border: 4px solid #fff8ed;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
-      margin-bottom: 14px;
+      border-radius: 6px;
+      border: 2px solid #b8423b;
     }
 
     #modalBackdrop .modal-text {
-      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 100%;
+      overflow-wrap: break-word;
+      font-family: Georgia, "Times New Roman", serif;
       white-space: pre-line;
-      font-size: 0.98rem;
+      font-size: clamp(0.92rem, 1.55vw, 1.04rem);
       line-height: 1.5;
-      color: #5b2822;
-      max-width: 350px;
-      margin: 0 auto 16px;
-    }
-
-    #modalBackdrop .card-divider {
-      height: 1px;
-      background: rgba(90, 25, 22, 0.16);
-      max-width: 340px;
-      margin: 0 auto 14px;
+      color: #3d1814;
+      margin: 0 auto 10px;
     }
 
     #modalBackdrop .modal-link {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 10px 22px;
+      padding: 8px 18px;
       border-radius: 999px;
-      background: #7c2420;
-      color: #fff6e8;
-      font-size: 0.9rem;
+      background: #b8423b;
+      color: #fffaf0;
+      font-size: 0.88rem;
       font-weight: 700;
       text-decoration: none;
-      box-shadow: 0 4px 12px rgba(90, 25, 22, 0.25);
     }
 
     #modalBackdrop .modal-link:hover {
-      background: #611916;
+      background: #8f2d27;
     }
 
     #modalBackdrop .modal-link:empty,
@@ -257,67 +211,35 @@
       display: none;
     }
 
-    #modalBackdrop .envelope-gift-box {
-      position: absolute;
-      right: 10px;
-      bottom: 6px;
-      z-index: 12;
-      width: 44px;
-      height: 38px;
-      background: #f5dfc0;
-      border: 1.5px solid #531412;
-      border-radius: 5px;
-      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
-      pointer-events: none;
-    }
+    @media (max-width: 640px) {
+      #modalBackdrop .open-envelope-modal {
+        width: 98vw;
+        aspect-ratio: 1 / 1.12;
+      }
 
-    #modalBackdrop .envelope-gift-box::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 8px;
-      background: #7c2420;
-    }
+      #modalBackdrop .open-envelope-content {
+        width: 64%;
+        max-height: 60%;
+        margin-top: -8%;
+        padding: 4px 8px;
+      }
 
-    #modalBackdrop .envelope-gift-box::after {
-      content: "";
-      position: absolute;
-      left: -3px;
-      right: -3px;
-      top: -6px;
-      height: 10px;
-      background: #f8e7ce;
-      border: 1.5px solid #531412;
-      border-radius: 3px;
+      #modalBackdrop .modal-close {
+        top: 3%;
+        right: 4%;
+        width: 30px;
+        height: 30px;
+      }
     }
   </style>
 </head>
 <body>
-  <!-- Три приглушённые кнопки на фоне (расставляются случайно при загрузке) -->
   <div class="bg-easter-layer" aria-hidden="false">
-    <button
-      type="button"
-      class="bg-easter-item deal-no-grow"
-      data-easter="Бубубу бебебе"
-    >обрывок</button>
-
-    <button
-      type="button"
-      class="bg-easter-item deal-no-grow"
-      data-easter="Абалдеть ты внимательный"
-    >заметка</button>
-
-    <button
-      type="button"
-      class="bg-easter-item deal-no-grow"
-      data-easter="Я пока не придумала, может тут чет будет еще"
-    >клочок</button>
+    <button type="button" class="bg-easter-item deal-no-grow" data-easter="Бубубу бебебе">обрывок</button>
+    <button type="button" class="bg-easter-item deal-no-grow" data-easter="Абалдеть ты внимательный">заметка</button>
+    <button type="button" class="bg-easter-item deal-no-grow" data-easter="Я пока не придумала, может тут чет будет еще">клочок</button>
   </div>
 
-  <!-- Экран входа по паролю -->
   <div id="gate-overlay" style="
     position: fixed;
     inset: 0;
@@ -406,48 +328,30 @@
       <p class="subtitle">Открывай по одному окошку в день, все равно моя власть не позволит открыть больше.</p>
       <div class="progress" id="progressText">Открыто: 0 из 20</div>
 
-      <!-- Убегающее письмо при наведении -->
       <div class="runaway-letter-wrap">
         <div class="runaway-hint">бебебе не поймаешь</div>
-        <button
-          id="runawayLetterBtn"
-          type="button"
-          class="runaway-letter"
-        >Секретное письмо</button>
+        <button id="runawayLetterBtn" type="button" class="runaway-letter">Секретное письмо</button>
       </div>
     </header>
 
     <main class="grid" id="calendarGrid" aria-label="Окошки с 1 по 20"></main>
   </div>
 
-  <!-- Конверт с сюрпризом при открытии доступного окошка -->
   <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
-    <div class="envelope-stage">
-      <div class="envelope-bow" aria-hidden="true">
-        <span class="envelope-bow-loop"></span>
-        <span class="envelope-bow-knot"></span>
-        <span class="envelope-bow-loop right"></span>
-      </div>
+    <div class="open-envelope-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <img class="open-envelope-bg-img" src="images/Open.png" alt="" aria-hidden="true" />
+      <button class="modal-close deal-no-grow" id="modalClose" aria-label="Закрыть">✕</button>
 
-      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-        <button class="modal-close deal-no-grow" id="modalClose" aria-label="Закрыть">✕</button>
-        <span class="card-sparkle s1" aria-hidden="true">✦</span>
-        <span class="card-sparkle s2" aria-hidden="true">✦</span>
-        <span class="card-sparkle s3" aria-hidden="true">✦</span>
-
+      <div class="open-envelope-content">
         <p class="modal-date" id="modalDate"></p>
         <h2 class="modal-title" id="modalTitle"></h2>
         <div class="modal-media" id="modalMedia"></div>
         <p class="modal-text" id="modalText"></p>
-        <div class="card-divider" aria-hidden="true"></div>
         <a class="modal-link deal-no-grow" id="modalLink" href="#" target="_blank" rel="noopener noreferrer" hidden></a>
       </div>
-
-      <div class="envelope-gift-box" aria-hidden="true"></div>
     </div>
   </div>
 
-  <!-- Листок-предупреждение, когда кликает на закрытое окошко раньше срока -->
   <div class="warn-backdrop" id="warnBackdrop" aria-hidden="true">
     <div class="warn-sheet" role="dialog" aria-modal="true" aria-labelledby="warnTitle">
       <button class="modal-close" id="warnClose" aria-label="Закрыть">✕</button>
@@ -461,7 +365,6 @@
     </div>
   </div>
 
-  <!-- Окно "договориться" в стиле ошибки в цвет сайта -->
   <div
     id="deal-modal"
     style="
@@ -490,7 +393,6 @@
         line-height: 1.5;
       "
     >
-      <!-- Шаг 1: "Экран ошибки" с вопросом -->
       <div id="deal-step-1">
         <div style="font-size: 13px; opacity: 0.75; margin-bottom: 10px;">
           :( SYSTEM_DEAL_ERROR // 0x0000BEBEBE
@@ -537,7 +439,6 @@
         </div>
       </div>
 
-      <!-- Шаг 2: "Ладна уговорил" -->
       <div id="deal-step-2" style="display: none;">
         <div style="font-size: 13px; opacity: 0.75; margin-bottom: 10px;">
           NEGOTIATION_ACCEPTED // STATUS_OK
@@ -566,7 +467,6 @@
         </button>
       </div>
 
-      <!-- Шаг 3: Подстава + бонус-компенсация -->
       <div id="deal-step-3" style="display: none;">
         <div style="font-size: 13px; opacity: 0.75; margin-bottom: 10px;">
           PLOT_TWIST // COMPENSATION_ISSUED
@@ -604,7 +504,7 @@
             cursor: pointer;
           "
         >
-         Назад
+          Назад
         </button>
       </div>
     </div>
@@ -614,7 +514,6 @@
 
   <script>
     (function () {
-      // 1. Модалка "договориться"
       const modal = document.getElementById('deal-modal');
       const step1 = document.getElementById('deal-step-1');
       const step2 = document.getElementById('deal-step-2');
@@ -656,29 +555,19 @@
         modal.style.display = 'none';
       });
 
-      // 2. Убегающее письмо при наведении
       const letterBtn = document.getElementById('runawayLetterBtn');
       if (letterBtn) {
-        let escapes = 0;
-        const maxEscapes = 8;
-
         function flee() {
-          if (escapes >= maxEscapes) return;
-          escapes += 1;
-          const dx = Math.round((Math.random() * 2 - 1) * 110);
-          const dy = Math.round((Math.random() * 2 - 1) * 45);
+          const dx = Math.round((Math.random() * 2 - 1) * 140);
+          const dy = Math.round((Math.random() * 2 - 1) * 55);
           letterBtn.style.transform = `translate(${dx}px, ${dy}px)`;
         }
 
         letterBtn.addEventListener('mouseenter', flee);
-        letterBtn.addEventListener('click', function () {
-          letterBtn.style.transform = 'translate(0px, 0px)';
-          escapes = 0;
-          alert('Вот сучка, поймал. Но тут нету ниче)))');
-        });
+        letterBtn.addEventListener('touchstart', flee, { passive: true });
+        letterBtn.addEventListener('click', flee);
       }
 
-      // 3. Случайная расстановка трёх приглушённых кнопок на фоне
       const spots = [
         { top: '12%', left: '5%' },
         { top: '24%', left: '78%' },
@@ -696,7 +585,6 @@
         item.style.bottom = 'auto';
       });
 
-      // 4. Надёжный клик по кнопкам на фоне через делегирование
       document.addEventListener('click', function (e) {
         const item = e.target.closest('.bg-easter-item');
         if (!item) return;

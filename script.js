@@ -2,12 +2,25 @@ const CALENDAR_YEAR = 2026;
 const UK_TIMEZONE = "Europe/London";
 const STORAGE_KEY = `advent_squares_1_20_${CALENDAR_YEAR}_uk_warn_v1`;
 const MOON_IMAGE = "images/moon.jpg";
-const VIRGO_HOROSCOPE = "Сегодня звёзды советуют не торопить события, попить чай и проверить, не появился ли в кармане миллион баксов.";
+const VIRGO_HOROSCOPE = "Сегодня звезды советуют не жмотиться на комплименты для своей любимой. А еще, то что с виду кажется пустым, может иметь много смысла.";
 const WIDE_NUMS = new Set([2, 5, 8, 12, 15, 19]);
+
+const ENVELOPE_SEALED = "images/Sealed.png";
+const ENVELOPE_OPENING = "images/Opening.png";
+const ENVELOPE_OPEN = "images/Open.png";
+const SECRET_SCRATCH_NOTE = "Люблю тебя <3";
+const CONFESSION_LETTER =
+  "Мне не описать словами как я рада что ты у меня есть.\n" +
+  "Я обожаю проводить с тобой время.\n" +
+  "Мне нравится играть с тобой, смотреть сериалы, готовить кушать, заебывать тебя.\n" +
+  "Только с тобой я могу быть с собой.\n" +
+  "Ты самое лучшее что случалось со мной в жизни.\n" +
+  "Люблю тебя";
+
 const DAYS = [
   { num: 1,  unlockDay: 6,  color: "sq-green", pat: "pat-dots",    sqImage: "", sqLabel: "", title: "Сегодня Миколайчик и к тебе пришел", text: "Ты себя хорошо вел в этом году, так что он тебе принес подарок. Но не радуйся, другие дни будут не такие щедрые. ", image: "", linkText: "", linkUrl: "" },
-{ num: 2,  unlockDay: 7,  color: "sq-cream", pat: "pat-grid",    sqImage: "", sqLabel: "", title: "Если ответишь на все вопросы, получишь лям баксов)", text: "", image: "", linkText: "", linkUrl: "", isDay2Quiz: true },
-  { num: 3,  unlockDay: 8,  color: "sq-green", pat: "pat-cross",   sqImage: "", sqLabel: "", title: "Окошко №3", text: "Я так делаю, но ты так не делай))", image: "", linkText: "", linkUrl: "" },
+  { num: 2,  unlockDay: 7,  color: "sq-cream", pat: "pat-grid",    sqImage: "", sqLabel: "", title: "Если ответишь на все вопросы, получишь лям баксов)", text: "", image: "", linkText: "", linkUrl: "", isDay2Quiz: true },
+  { num: 3,  unlockDay: 8,  color: "sq-green", pat: "pat-cross",   sqImage: "", sqLabel: "", title: "Окошко №3", text: "", image: "", linkText: "", linkUrl: "", isDay3Challenge: true },
   { num: 4,  unlockDay: 9,  color: "sq-rust",  pat: "pat-stripes", sqImage: "", sqLabel: "", title: "Окошко №4", text: "Я так делаю, но ты так не делай))", image: "", linkText: "", linkUrl: "" },
   { num: 5,  unlockDay: 10, color: "sq-cream", pat: "pat-dots",    sqImage: "", sqLabel: "", title: "Окошко №5", text: "Я так делаю, но ты так не делай))", image: "", linkText: "", linkUrl: "" },
   { num: 6,  unlockDay: 11, color: "sq-plum",  pat: "pat-grid",    sqImage: "", sqLabel: "", title: "Окошко №6", text: "Я так делаю, но ты так не делай))", image: "", linkText: "", linkUrl: "" },
@@ -46,12 +59,21 @@ const modalTitle = document.getElementById("modalTitle");
 const modalMedia = document.getElementById("modalMedia");
 const modalText = document.getElementById("modalText");
 const modalLink = document.getElementById("modalLink");
+const envelopeBgImg = document.querySelector("#modalBackdrop .open-envelope-bg-img");
+const envelopeContentEl = document.querySelector("#modalBackdrop .open-envelope-content");
 
 const warnBackdrop = document.getElementById("warnBackdrop");
 const warnClose = document.getElementById("warnClose");
 const warnOk = document.getElementById("warnOk");
 const warnTitle = document.getElementById("warnTitle");
 const warnText = document.getElementById("warnText");
+
+let animTimers = [];
+
+function clearAnimTimers() {
+  animTimers.forEach((id) => clearTimeout(id));
+  animTimers = [];
+}
 
 function getOpenedNums() {
   try {
@@ -138,9 +160,8 @@ function getCountdownTargetNum(openedSet) {
   return nextLocked ? nextLocked.num : null;
 }
 
-
 function openWarning(item) {
-  warnTitle.textContent = `Нельзя нахуй`;
+  warnTitle.textContent = "Нельзя нахуй";
   warnText.textContent = `Любимый, твоё окошко откроется ${item.unlockDay} декабря по твоему времени. Так что съебись отсюда`;
 
   warnBackdrop.classList.add("is-open");
@@ -156,6 +177,7 @@ function updateProgress() {
   const count = getOpenedNums().length;
   progressEl.textContent = `Открыто: ${count} из ${DAYS.length}`;
 }
+
 function renderDay2Quiz() {
   const questions = [
     {
@@ -191,8 +213,8 @@ function renderDay2Quiz() {
   function heartsHtml() {
     return Array.from({ length: 3 }, (_, i) =>
       i < lives
-        ? `<span style="color:#c92a2a;font-size:1.15rem;">♥</span>`
-        : `<span style="color:rgba(90,25,22,0.25);font-size:1.15rem;">♡</span>`
+        ? `<span style="color:#c92a2a;font-size:1.05rem;">♥</span>`
+        : `<span style="color:rgba(90,25,22,0.28);font-size:1.05rem;">♡</span>`
     ).join(" ");
   }
 
@@ -211,14 +233,14 @@ function renderDay2Quiz() {
             style="
               display: block;
               width: 100%;
-              margin: 8px 0;
-              padding: 10px 14px;
-              border-radius: 8px;
-              border: 1.5px solid #7c2420;
-              background: #fff6e8;
-              color: #4f1b17;
+              margin: 5px 0;
+              padding: 7px 12px;
+              border-radius: 7px;
+              border: 1.5px solid #b8423b;
+              background: #fffaf0;
+              color: #3d1814;
               font-weight: 700;
-              font-size: 0.92rem;
+              font-size: 0.86rem;
               cursor: pointer;
             "
           >${opt.text}</button>
@@ -227,28 +249,28 @@ function renderDay2Quiz() {
       .join("");
 
     modalMedia.innerHTML = `
-      <div style="max-width: 340px; margin: 0 auto; text-align: center;">
+      <div style="max-width: 360px; margin: 0 auto; text-align: center;">
         <div style="
           display: flex;
           align-items: center;
           justify-content: space-between;
           gap: 8px;
-          margin-bottom: 10px;
-          padding: 6px 10px;
-          border-radius: 8px;
-          background: rgba(124, 36, 32, 0.08);
+          margin-bottom: 6px;
+          padding: 4px 10px;
+          border-radius: 7px;
+          background: rgba(184, 66, 59, 0.1);
         ">
-          <span style="font-size: 0.78rem; font-weight: 700; color: #7c2420;">1000000$</span>
+          <span style="font-size: 0.76rem; font-weight: 700; color: #9e2d27;">1000000$</span>
           <span aria-label="Осталось сердечек">${heartsHtml()}</span>
         </div>
-        <p style="font-size: 0.84rem; color: #6e352f; margin-bottom: 10px;">
-          Но сначала тебе нужно ответить на три простых вопроса. За каждый неправильный вопрос будет сниматься 1 сердечко.
+        <p style="font-size: 0.78rem; color: #5b2822; margin-bottom: 6px; line-height: 1.3;">
+          Сначала ответь на три простых вопроса. За ошибку снимается 1 сердечко.
         </p>
-        <p style="font-weight: 700; font-size: 0.98rem; margin-bottom: 10px; color: #5a1916;">
+        <p style="font-weight: 700; font-size: 0.9rem; margin-bottom: 6px; color: #3d1814; line-height: 1.3;">
           ${current.q}
         </p>
         <div>${btnsHtml}</div>
-        <p id="quizStatus" style="min-height: 22px; margin-top: 10px; font-size: 0.88rem; font-weight: 700; color: #8b1e1b;">${customMsg}</p>
+        <p id="quizStatus" style="min-height: 18px; margin-top: 6px; font-size: 0.82rem; font-weight: 700; color: #9e2d27;">${customMsg}</p>
       </div>
     `;
 
@@ -285,19 +307,19 @@ function renderDay2Quiz() {
   function showCompensationLetter() {
     modalTitle.textContent = "Моральная компенсация";
     modalMedia.innerHTML = `
-      <div style="max-width: 340px; margin: 0 auto 10px; text-align: center;">
+      <div style="max-width: 340px; margin: 0 auto 6px; text-align: center;">
         <img
           src="${MOON_IMAGE}"
           alt="Луна — убывающий серп"
           style="
             display: block;
-            width: 195px;
-            height: 195px;
+            width: 120px;
+            height: 120px;
             object-fit: cover;
             border-radius: 50%;
-            margin: 0 auto 12px;
-            border: 3px solid #7c2420;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+            margin: 0 auto 8px;
+            border: 2.5px solid #b8423b;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
             background: #000;
           "
         />
@@ -305,27 +327,349 @@ function renderDay2Quiz() {
     `;
     modalText.textContent =
       "К сожалению, ты не смог ответить даже на такие простые вопросы хотя тебе давалось аж три попытки.\n\n" +
-      "Миллион я пожертвовала на корм зебрам, а тебе полагается моральная компенсация. Эта луна светила в ночь когда я к тебе приехала. К сожалению она убывающая, поэтому глубокого смысла не будет. \n\n" 
+      "Миллион я пожертвовала на корм зебрам, а тебе полагается моральная компенсация. Эта луна светила в ночь когда я к тебе приехала. К сожалению она убывающая, поэтому глубокого смысла не будет.";
   }
 
   drawQuestion();
 }
-function openModal(item) {
+
+function initSheetScratchCanvas(wrapper, canvas, fillColor = "#fefaee") {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const rect = wrapper.getBoundingClientRect();
+  const w = Math.max(220, Math.round(rect.width));
+  const h = Math.max(36, Math.round(rect.height));
+
+  canvas.width = w;
+  canvas.height = h;
+  canvas.style.width = `${w}px`;
+  canvas.style.height = `${h}px`;
+
+  ctx.globalCompositeOperation = "source-over";
+  ctx.fillStyle = fillColor;
+  ctx.fillRect(0, 0, w, h);
+
+  let drawing = false;
+  let lastPt = null;
+
+  function getLocalPt(e) {
+    const r = canvas.getBoundingClientRect();
+    return {
+      x: ((e.clientX - r.left) / Math.max(1, r.width)) * canvas.width,
+      y: ((e.clientY - r.top) / Math.max(1, r.height)) * canvas.height
+    };
+  }
+
+  function eraseCircle(pt) {
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, 18, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function eraseStroke(a, b) {
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 36;
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+  }
+
+  canvas.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    drawing = true;
+    canvas.setPointerCapture(e.pointerId);
+    const pt = getLocalPt(e);
+    lastPt = pt;
+    eraseCircle(pt);
+  });
+
+  canvas.addEventListener("pointermove", (e) => {
+    if (!drawing) return;
+    const pt = getLocalPt(e);
+    if (lastPt) {
+      eraseStroke(lastPt, pt);
+    } else {
+      eraseCircle(pt);
+    }
+    lastPt = pt;
+  });
+
+  function stop() {
+    drawing = false;
+    lastPt = null;
+  }
+
+  canvas.addEventListener("pointerup", stop);
+  canvas.addEventListener("pointercancel", stop);
+}
+
+function renderConfessionSheetScratch() {
+  modalTitle.textContent = "";
+  modalText.textContent = "ну все, свободен, гуляй";
+  modalMedia.innerHTML = `
+    <div
+      id="day3LetterScratchWrap"
+      style="
+        position: relative;
+        width: 100%;
+        max-width: 440px;
+        margin: 4px auto 8px;
+        overflow: hidden;
+      "
+    >
+      <div style="
+        padding: 8px 10px;
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 0.94rem;
+        line-height: 1.55;
+        color: #3d1814;
+        text-align: center;
+        white-space: pre-line;
+        user-select: none;
+      ">${CONFESSION_LETTER}</div>
+
+      <canvas
+        id="day3SheetScratchCanvas"
+        style="
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          cursor: pointer;
+          touch-action: none;
+        "
+      ></canvas>
+    </div>
+  `;
+
+  requestAnimationFrame(() => {
+    const wrap = document.getElementById("day3LetterScratchWrap");
+    const canvas = document.getElementById("day3SheetScratchCanvas");
+    if (wrap && canvas) initSheetScratchCanvas(wrap, canvas, "#fefaee");
+  });
+}
+
+function renderDay3Challenge() {
+  modalText.textContent = "";
+
+  function renderStep1() {
+    modalTitle.textContent = "1. Удиви меня, скинь мне фотку какую-то";
+    modalMedia.innerHTML = `
+      <div style="max-width: 340px; margin: 4px auto 0; text-align: center;">
+        <button
+          id="day3PhotoBtn"
+          type="button"
+          class="deal-no-grow"
+          style="
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 9px 14px;
+            border-radius: 8px;
+            border: 1.5px solid #b8423b;
+            background: #b8423b;
+            color: #fffaf0;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+          "
+        >Клянусь что отправил</button>
+      </div>
+    `;
+
+    document.getElementById("day3PhotoBtn").addEventListener("click", renderStep2);
+  }
+
+  function renderStep2() {
+    modalTitle.textContent = "2. Кто из нас самый умный";
+    modalMedia.innerHTML = `
+      <div style="max-width: 340px; margin: 4px auto 0; text-align: center;">
+        <button
+          type="button"
+          class="day3-smart-btn deal-no-grow"
+          style="
+            display: block;
+            width: 100%;
+            margin: 6px 0;
+            padding: 8px 12px;
+            border-radius: 7px;
+            border: 1.5px solid #b8423b;
+            background: #fffaf0;
+            color: #3d1814;
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+          "
+        >ты моя королева</button>
+        <button
+          type="button"
+          class="day3-smart-btn deal-no-grow"
+          style="
+            display: block;
+            width: 100%;
+            margin: 6px 0;
+            padding: 8px 12px;
+            border-radius: 7px;
+            border: 1.5px solid #b8423b;
+            background: #fffaf0;
+            color: #3d1814;
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+          "
+        >конечно же ты</button>
+      </div>
+    `;
+
+    modalMedia.querySelectorAll(".day3-smart-btn").forEach((btn) => {
+      btn.addEventListener("click", renderStep3);
+    });
+  }
+
+  function renderStep3(feedbackMsg = "") {
+    const currentVal = Number(document.getElementById("day3RatingRange")?.value ?? 5);
+    const ticksHtml = Array.from({ length: 10 }, (_, idx) => {
+      const n = idx + 1;
+      const isEnd = n === 1 || n === 10;
+      return `
+        <span style="
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          width: 10%;
+        ">
+          <span style="
+            display: block;
+            width: ${isEnd ? "2.5px" : "2px"};
+            height: ${isEnd ? "16px" : "11px"};
+            background: #d93829;
+            border-radius: 2px;
+          "></span>
+          <span style="
+            margin-top: 2px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #d93829;
+            line-height: 1;
+          ">${n}</span>
+        </span>
+      `;
+    }).join("");
+
+    modalTitle.textContent = "3. Оцени как тебе мой календарь от 1 до 10";
+    modalMedia.innerHTML = `
+      <div style="max-width: 360px; margin: 4px auto 0; text-align: center;">
+        <div style="font-size: 0.9rem; font-weight: 700; color: #9e2d27; margin-bottom: 6px;">
+          Оценка: <span id="day3RatingValue">${currentVal}</span> / 10
+        </div>
+
+        <div style="position: relative; padding: 2px 4px 0;">
+          <div style="
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            position: relative;
+          ">
+            <div style="
+              position: absolute;
+              left: 5%;
+              right: 5%;
+              top: 5px;
+              height: 2.5px;
+              background: #d93829;
+              pointer-events: none;
+            "></div>
+            ${ticksHtml}
+          </div>
+
+          <input
+            id="day3RatingRange"
+            type="range"
+            min="1"
+            max="10"
+            step="1"
+            value="${currentVal}"
+            class="deal-no-grow"
+            style="
+              width: 100%;
+              margin: 6px 0 8px;
+              accent-color: #d93829;
+              cursor: pointer;
+            "
+          />
+        </div>
+
+        <button
+          id="day3ConfirmBtn"
+          type="button"
+          class="deal-no-grow"
+          style="
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1.5px solid #b8423b;
+            background: #b8423b;
+            color: #fffaf0;
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+          "
+        >Подтвердить</button>
+
+        <p id="day3Feedback" style="
+          min-height: 20px;
+          margin-top: 7px;
+          font-size: 0.86rem;
+          font-weight: 700;
+          color: #9e2d27;
+        ">${feedbackMsg}</p>
+      </div>
+    `;
+
+    const rangeEl = document.getElementById("day3RatingRange");
+    const valEl = document.getElementById("day3RatingValue");
+    const feedbackEl = document.getElementById("day3Feedback");
+
+    rangeEl.addEventListener("input", () => {
+      valEl.textContent = rangeEl.value;
+      feedbackEl.textContent = "";
+    });
+
+    document.getElementById("day3ConfirmBtn").addEventListener("click", () => {
+      const score = Number(rangeEl.value);
+      if (score < 10) {
+        feedbackEl.textContent = "Подумай ещё раз";
+      } else {
+        renderConfessionSheetScratch();
+      }
+    });
+  }
+
+  renderStep1();
+}
+
+function renderDayBody(item) {
   modalDate.textContent = `Окошко №${item.num} · ${item.unlockDay} декабря`;
   modalLink.hidden = true;
   modalLink.href = "#";
 
   if (item.isDay2Quiz) {
     renderDay2Quiz();
+  } else if (item.isDay3Challenge) {
+    renderDay3Challenge();
   } else {
     modalTitle.textContent = item.title;
     modalText.textContent = item.text;
-
-    if (item.image) {
-      modalMedia.innerHTML = `<img src="${item.image}" alt="${item.title}" />`;
-    } else {
-      modalMedia.innerHTML = "";
-    }
+    modalMedia.innerHTML = item.image ? `<img src="${item.image}" alt="${item.title}" />` : "";
 
     if (item.linkText && item.linkUrl) {
       modalLink.textContent = item.linkText;
@@ -333,12 +677,48 @@ function openModal(item) {
       modalLink.hidden = false;
     }
   }
+}
+
+function openModal(item) {
+  clearAnimTimers();
+
+  modalDate.textContent = `Окошко №${item.num} · ${item.unlockDay} декабря`;
+  modalTitle.textContent = "";
+  modalMedia.innerHTML = "";
+  modalText.textContent = "";
+  modalLink.hidden = true;
+  modalLink.href = "#";
+
+  if (envelopeContentEl) envelopeContentEl.style.opacity = "0";
+  if (envelopeBgImg) envelopeBgImg.src = ENVELOPE_SEALED;
 
   modalBackdrop.classList.add("is-open");
   modalBackdrop.setAttribute("aria-hidden", "false");
+
+  animTimers.push(
+    setTimeout(() => {
+      if (envelopeBgImg) envelopeBgImg.src = ENVELOPE_OPENING;
+    }, 450)
+  );
+
+  animTimers.push(
+    setTimeout(() => {
+      if (envelopeBgImg) envelopeBgImg.src = ENVELOPE_OPEN;
+    }, 950)
+  );
+
+  animTimers.push(
+    setTimeout(() => {
+      renderDayBody(item);
+      if (envelopeContentEl) envelopeContentEl.style.opacity = "1";
+    }, 1300)
+  );
 }
 
 function closeModal() {
+  clearAnimTimers();
+  if (envelopeContentEl) envelopeContentEl.style.opacity = "1";
+  if (envelopeBgImg) envelopeBgImg.src = ENVELOPE_OPEN;
   modalBackdrop.classList.remove("is-open");
   modalBackdrop.setAttribute("aria-hidden", "true");
 }
@@ -402,23 +782,6 @@ function renderGrid() {
   updateProgress();
 }
 
-modalClose.addEventListener("click", closeModal);
-modalBackdrop.addEventListener("click", (event) => {
-  if (event.target === modalBackdrop) closeModal();
-});
-
-warnClose.addEventListener("click", closeWarning);
-warnOk.addEventListener("click", closeWarning);
-warnBackdrop.addEventListener("click", (event) => {
-  if (event.target === warnBackdrop) closeWarning();
-});
-
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") {
-    closeModal();
-    closeWarning();
-  }
-});
 function renderVirgoHoroscope() {
   if (!progressEl || !progressEl.parentNode) return;
 
@@ -441,81 +804,99 @@ function renderVirgoHoroscope() {
   box.innerHTML = `<strong style="color:#e6c280;">Гороскоп для Девы:</strong> ${VIRGO_HOROSCOPE}`;
 }
 
-function setupElusiveSecretButton() {
-  if (document.getElementById("elusiveSecretBtn")) return;
-
-  const taunts = [
-    "Совершенно секретно",
-    "Не поймаешь!",
-    "Лох",
-    "Бебебе",
-    "Ну почти",
-    "Попробуй еще раз",
-    "Не сегодня)"
-  ];
-
-  const btn = document.createElement("button");
-  btn.id = "elusiveSecretBtn";
-  btn.type = "button";
-  btn.textContent = "Секретное письмо";
-  btn.style.position = "fixed";
-  btn.style.right = "20px";
-  btn.style.bottom = "20px";
-  btn.style.zIndex = "9999";
-  btn.style.padding = "10px 16px";
-  btn.style.borderRadius = "999px";
-  btn.style.border = "1.5px solid #e6c280";
-  btn.style.background = "#3d0d0d";
-  btn.style.color = "#fff3d6";
-  btn.style.fontWeight = "700";
-  btn.style.fontSize = "0.88rem";
-  btn.style.cursor = "pointer";
-  btn.style.boxShadow = "0 6px 18px rgba(0, 0, 0, 0.35)";
-  btn.style.transition = "left 0.16s ease, top 0.16s ease";
-  btn.style.userSelect = "none";
-
-  let escapes = 0;
-
-  function runAway(e) {
-    if (e) e.preventDefault();
-    escapes += 1;
-
-    btn.textContent = taunts[escapes % taunts.length];
-
-    const pad = 16;
-    const rect = btn.getBoundingClientRect();
-    const maxX = Math.max(pad, window.innerWidth - rect.width - pad);
-    const maxY = Math.max(pad, window.innerHeight - rect.height - pad);
-
-    let nextX = Math.floor(pad + Math.random() * (maxX - pad));
-    let nextY = Math.floor(pad + Math.random() * (maxY - pad));
-
-    if (Math.abs(nextX - rect.left) < 110) {
-      nextX = rect.left > window.innerWidth / 2 ? pad + 20 : maxX - 20;
+function findPasswordContainer() {
+  const all = [...document.querySelectorAll("div, section, form, main")];
+  for (const el of all) {
+    if (el.id === "loginSecretScratchWrap") continue;
+    const t = el.textContent || "";
+    if (t.includes("бебебе") && t.includes("Войти") && el.querySelector("input")) {
+      return el;
     }
-    if (Math.abs(nextY - rect.top) < 90) {
-      nextY = rect.top > window.innerHeight / 2 ? pad + 20 : maxY - 20;
-    }
+  }
+  return null;
+}
 
-    btn.style.right = "auto";
-    btn.style.bottom = "auto";
-    btn.style.left = `${Math.max(pad, Math.min(maxX, nextX))}px`;
-    btn.style.top = `${Math.max(pad, Math.min(maxY, nextY))}px`;
+function renderLoginScreenScratch() {
+  if (!document.body) return;
+
+  let wrap = document.getElementById("loginSecretScratchWrap");
+  if (!wrap) {
+    wrap = document.createElement("div");
+    wrap.id = "loginSecretScratchWrap";
+    wrap.style.position = "relative";
+    wrap.style.zIndex = "999";
+    wrap.style.width = "340px";
+    wrap.style.maxWidth = "90vw";
+    wrap.style.margin = "18px auto 0";
+    wrap.style.overflow = "hidden";
+
+    wrap.innerHTML = `
+      <div style="
+        padding: 6px 10px;
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 0.86rem;
+        line-height: 1.35;
+        color: #fff3d6;
+        text-align: center;
+        user-select: none;
+      ">${SECRET_SCRATCH_NOTE}</div>
+      <canvas
+        id="loginSecretScratchCanvas"
+        style="
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          cursor: pointer;
+          touch-action: none;
+        "
+      ></canvas>
+    `;
   }
 
-  btn.addEventListener("mouseenter", runAway);
-  btn.addEventListener("pointerdown", runAway);
-  btn.addEventListener("touchstart", runAway, { passive: false });
-  btn.addEventListener("click", runAway);
+  const passBox = findPasswordContainer();
+  if (passBox) {
+    if (wrap.parentElement !== passBox) passBox.appendChild(wrap);
+  } else {
+    wrap.style.position = "fixed";
+    wrap.style.left = "50%";
+    wrap.style.bottom = "28px";
+    wrap.style.transform = "translateX(-50%)";
+    wrap.style.margin = "0";
+    if (wrap.parentElement !== document.body) document.body.appendChild(wrap);
+  }
 
-  document.body.appendChild(btn);
+  requestAnimationFrame(() => {
+    const canvas = document.getElementById("loginSecretScratchCanvas");
+    if (wrap && canvas) initSheetScratchCanvas(wrap, canvas, "#240606");
+  });
 }
 
 const _origRenderGrid = renderGrid;
 renderGrid = function () {
   _origRenderGrid();
   renderVirgoHoroscope();
-  setupElusiveSecretButton();
 };
+
+modalClose.addEventListener("click", closeModal);
+modalBackdrop.addEventListener("click", (event) => {
+  if (event.target === modalBackdrop) closeModal();
+});
+
+warnClose.addEventListener("click", closeWarning);
+warnOk.addEventListener("click", closeWarning);
+warnBackdrop.addEventListener("click", (event) => {
+  if (event.target === warnBackdrop) closeWarning();
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    closeModal();
+    closeWarning();
+  }
+});
+
 renderGrid();
+renderLoginScreenScratch();
+window.addEventListener("load", renderLoginScreenScratch);
 setInterval(updateSingleTimer, 1000);
