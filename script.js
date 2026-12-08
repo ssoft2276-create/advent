@@ -2,13 +2,13 @@ const CALENDAR_YEAR = 2026;
 const UK_TIMEZONE = "Europe/London";
 const STORAGE_KEY = `advent_squares_1_20_${CALENDAR_YEAR}_uk_warn_v1`;
 const MOON_IMAGE = "images/moon.jpg";
-const VIRGO_HOROSCOPE = "Сегодня звезды советуют не жмотиться на комплименты для своей любимой. А еще, то что с виду кажется пустым, может иметь много смысла.";
+const VIRGO_HOROSCOPE = "Меркурий предупреждает: одно неверное движение и ситуация повиснет на волоске.";
 const WIDE_NUMS = new Set([2, 5, 8, 12, 15, 19]);
 
 const ENVELOPE_SEALED = "images/Sealed.png";
 const ENVELOPE_OPENING = "images/Opening.png";
 const ENVELOPE_OPEN = "images/Open.png";
-const SECRET_SCRATCH_NOTE = "Люблю тебя <3";
+const SECRET_SCRATCH_NOTE = "Ты котик <3";
 const CONFESSION_LETTER =
   "Мне не описать словами как я рада что ты у меня есть.\n" +
   "Я обожаю проводить с тобой время.\n" +
@@ -17,11 +17,19 @@ const CONFESSION_LETTER =
   "Ты самое лучшее что случалось со мной в жизни.\n" +
   "Люблю тебя";
 
+const DAY4_HANGMAN_WORD = "ЛЮБИМЫЙ";
+const DAY4_HANGMAN_HINT = "";
+const DAY4_PRIZE_TITLE = "Твой приз за угаданное слово";
+const DAY4_PRIZE_IMAGE = "images/day4-prize.jpg";
+const DAY4_PRIZE_TEXT =
+  "Шлюха\n\n" +
+  "Твой приз это я";
+
 const DAYS = [
   { num: 1,  unlockDay: 6,  color: "sq-green", pat: "pat-dots",    sqImage: "", sqLabel: "", title: "Сегодня Миколайчик и к тебе пришел", text: "Ты себя хорошо вел в этом году, так что он тебе принес подарок. Но не радуйся, другие дни будут не такие щедрые. ", image: "", linkText: "", linkUrl: "" },
   { num: 2,  unlockDay: 7,  color: "sq-cream", pat: "pat-grid",    sqImage: "", sqLabel: "", title: "Если ответишь на все вопросы, получишь лям баксов)", text: "", image: "", linkText: "", linkUrl: "", isDay2Quiz: true },
   { num: 3,  unlockDay: 8,  color: "sq-green", pat: "pat-cross",   sqImage: "", sqLabel: "", title: "Окошко №3", text: "", image: "", linkText: "", linkUrl: "", isDay3Challenge: true },
-  { num: 4,  unlockDay: 9,  color: "sq-rust",  pat: "pat-stripes", sqImage: "", sqLabel: "", title: "Окошко №4", text: "Я так делаю, но ты так не делай))", image: "", linkText: "", linkUrl: "" },
+  { num: 4,  unlockDay: 9,  color: "sq-rust",  pat: "pat-stripes", sqImage: "", sqLabel: "", title: "Окошко №4", text: "", image: "", linkText: "", linkUrl: "", isDay4Hangman: true },
   { num: 5,  unlockDay: 10, color: "sq-cream", pat: "pat-dots",    sqImage: "", sqLabel: "", title: "Окошко №5", text: "Я так делаю, но ты так не делай))", image: "", linkText: "", linkUrl: "" },
   { num: 6,  unlockDay: 11, color: "sq-plum",  pat: "pat-grid",    sqImage: "", sqLabel: "", title: "Окошко №6", text: "Я так делаю, но ты так не делай))", image: "", linkText: "", linkUrl: "" },
   { num: 7,  unlockDay: 12, color: "sq-green", pat: "pat-stripes", sqImage: "", sqLabel: "", title: "Окошко №7", text: "Я так делаю, но ты так не делай))", image: "", linkText: "", linkUrl: "" },
@@ -657,6 +665,217 @@ function renderDay3Challenge() {
   renderStep1();
 }
 
+function renderDay4Hangman() {
+  const secret = DAY4_HANGMAN_WORD.trim().toUpperCase().replace(/Ё/g, "Е");
+  const maxMistakes = 6;
+  const guessed = new Set();
+  let mistakes = 0;
+
+  const rows = [
+    ["Й", "Ц", "У", "К", "Е", "Н", "Г", "Ш", "Щ", "З", "Х"],
+    ["Ф", "Ы", "В", "А", "П", "Р", "О", "Л", "Д", "Ж", "Э"],
+    ["Я", "Ч", "С", "М", "И", "Т", "Ь", "Б", "Ю"]
+  ];
+
+  function getGallowsSvg(errCount) {
+    return `
+      <svg viewBox="0 0 140 115" style="width: 112px; height: 92px; display: block; margin: 0 auto 4px;">
+        <line x1="15" y1="106" x2="85" y2="106" stroke="#5b2822" stroke-width="3.5" stroke-linecap="round" />
+        <line x1="35" y1="106" x2="35" y2="12" stroke="#5b2822" stroke-width="3.5" stroke-linecap="round" />
+        <line x1="35" y1="12" x2="96" y2="12" stroke="#5b2822" stroke-width="3.5" stroke-linecap="round" />
+        <line x1="35" y1="28" x2="52" y2="12" stroke="#5b2822" stroke-width="3" stroke-linecap="round" />
+        <line x1="96" y1="12" x2="96" y2="25" stroke="#9e2d27" stroke-width="2.5" stroke-linecap="round" />
+
+        ${errCount >= 1 ? `<circle cx="96" cy="36" r="10" fill="none" stroke="#b8423b" stroke-width="3" />` : ""}
+        ${errCount >= 2 ? `<line x1="96" y1="46" x2="96" y2="74" stroke="#b8423b" stroke-width="3" stroke-linecap="round" />` : ""}
+        ${errCount >= 3 ? `<line x1="96" y1="53" x2="80" y2="66" stroke="#b8423b" stroke-width="3" stroke-linecap="round" />` : ""}
+        ${errCount >= 4 ? `<line x1="96" y1="53" x2="112" y2="66" stroke="#b8423b" stroke-width="3" stroke-linecap="round" />` : ""}
+        ${errCount >= 5 ? `<line x1="96" y1="74" x2="82" y2="93" stroke="#b8423b" stroke-width="3" stroke-linecap="round" />` : ""}
+        ${errCount >= 6 ? `<line x1="96" y1="74" x2="110" y2="93" stroke="#b8423b" stroke-width="3" stroke-linecap="round" />` : ""}
+      </svg>
+    `;
+  }
+
+  function isWordSolved() {
+    for (const ch of secret) {
+      if (/[А-Я]/.test(ch) && !guessed.has(ch)) return false;
+    }
+    return true;
+  }
+
+  function renderLoseScreen() {
+    modalTitle.textContent = "Не угадал";
+    modalText.textContent = "Ты как мог нахуй не угадать такое простое слово блять";
+    modalMedia.innerHTML = `
+      <div style="max-width: 340px; margin: 4px auto 6px; text-align: center;">
+        ${getGallowsSvg(maxMistakes)}
+        <button
+          id="day4RetryBtn"
+          type="button"
+          class="deal-no-grow"
+          style="
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 9px 14px;
+            border-radius: 8px;
+            border: 1.5px solid #b8423b;
+            background: #b8423b;
+            color: #fffaf0;
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+          "
+        >Попробовать заново</button>
+      </div>
+    `;
+
+    document.getElementById("day4RetryBtn").addEventListener("click", () => {
+      guessed.clear();
+      mistakes = 0;
+      drawGame();
+    });
+  }
+
+  function renderPrizeScreen() {
+    modalTitle.textContent = DAY4_PRIZE_TITLE;
+    modalText.textContent = DAY4_PRIZE_TEXT;
+    modalMedia.innerHTML = DAY4_PRIZE_IMAGE
+      ? `
+        <div style="max-width: 280px; margin: 4px auto 6px; text-align: center;">
+          <img
+            src="${DAY4_PRIZE_IMAGE}"
+            alt="Приз"
+            style="
+              display: block;
+              max-width: 100%;
+              max-height: 170px;
+              object-fit: contain;
+              margin: 0 auto;
+              border-radius: 8px;
+            "
+          />
+        </div>
+      `
+      : "";
+  }
+
+  function drawGame() {
+    modalTitle.textContent = "Виселица";
+    modalText.textContent = "";
+
+    const wordSlotsHtml = [...secret]
+      .map((ch) => {
+        if (!/[А-Я]/.test(ch)) {
+          return `<span style="display:inline-block;width:10px;">${ch}</span>`;
+        }
+        const shown = guessed.has(ch) ? ch : "";
+        return `
+          <span style="
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 28px;
+            margin: 0 2px;
+            border-bottom: 2.5px solid #b8423b;
+            font-weight: 800;
+            font-size: 0.96rem;
+            color: #3d1814;
+          ">${shown}</span>
+        `;
+      })
+      .join("");
+
+    const keyboardHtml = rows
+      .map(
+        (row) => `
+          <div style="display:flex;justify-content:center;gap:3px;margin-bottom:3px;">
+            ${row
+              .map((letter) => {
+                const used = guessed.has(letter);
+                const hit = used && secret.includes(letter);
+                const miss = used && !secret.includes(letter);
+
+                let bg = "#fffaf0";
+                let border = "#b8423b";
+                let color = "#3d1814";
+
+                if (hit) {
+                  bg = "#4d7c5b";
+                  border = "#4d7c5b";
+                  color = "#fffaf0";
+                } else if (miss) {
+                  bg = "rgba(90, 25, 22, 0.12)";
+                  border = "rgba(90, 25, 22, 0.25)";
+                  color = "rgba(61, 24, 20, 0.45)";
+                }
+
+                return `
+                  <button
+                    type="button"
+                    class="hangman-key deal-no-grow"
+                    data-letter="${letter}"
+                    ${used ? "disabled" : ""}
+                    style="
+                      width: 25px;
+                      height: 26px;
+                      padding: 0;
+                      border-radius: 5px;
+                      border: 1.5px solid ${border};
+                      background: ${bg};
+                      color: ${color};
+                      font-weight: 700;
+                      font-size: 0.76rem;
+                      cursor: ${used ? "default" : "pointer"};
+                      text-decoration: ${miss ? "line-through" : "none"};
+                    "
+                  >${letter}</button>
+                `;
+              })
+              .join("")}
+          </div>
+        `
+      )
+      .join("");
+
+    modalMedia.innerHTML = `
+      <div style="max-width: 360px; margin: 0 auto; text-align: center;">
+        ${getGallowsSvg(mistakes)}
+        <div style="margin: 2px 0 6px;">${wordSlotsHtml}</div>
+        <div style="font-size: 0.75rem; color: #5b2822; margin-bottom: 6px; line-height: 1.3;">
+          ${DAY4_HANGMAN_HINT}  <b>${maxMistakes - mistakes}</b> из ${maxMistakes}
+        </div>
+        <div>${keyboardHtml}</div>
+      </div>
+    `;
+
+    modalMedia.querySelectorAll(".hangman-key").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const letter = btn.getAttribute("data-letter");
+        if (!letter || guessed.has(letter)) return;
+        guessed.add(letter);
+
+        if (!secret.includes(letter)) {
+          mistakes += 1;
+          if (mistakes >= maxMistakes) {
+            renderLoseScreen();
+            return;
+          }
+        } else if (isWordSolved()) {
+          renderPrizeScreen();
+          return;
+        }
+
+        drawGame();
+      });
+    });
+  }
+
+  drawGame();
+}
+
 function renderDayBody(item) {
   modalDate.textContent = `Окошко №${item.num} · ${item.unlockDay} декабря`;
   modalLink.hidden = true;
@@ -666,6 +885,8 @@ function renderDayBody(item) {
     renderDay2Quiz();
   } else if (item.isDay3Challenge) {
     renderDay3Challenge();
+  } else if (item.isDay4Hangman) {
+    renderDay4Hangman();
   } else {
     modalTitle.textContent = item.title;
     modalText.textContent = item.text;
