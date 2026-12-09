@@ -2,13 +2,13 @@ const CALENDAR_YEAR = 2026;
 const UK_TIMEZONE = "Europe/London";
 const STORAGE_KEY = `advent_squares_1_20_${CALENDAR_YEAR}_uk_warn_v1`;
 const MOON_IMAGE = "images/moon.jpg";
-const VIRGO_HOROSCOPE = "Меркурий предупреждает: одно неверное движение и ситуация повиснет на волоске.";
+const VIRGO_HOROSCOPE = "Звезды предупреждают: сегодня стоит быть аккуратным и не доверять какаколе и странным кнопкам.";
 const WIDE_NUMS = new Set([2, 5, 8, 12, 15, 19]);
 
 const ENVELOPE_SEALED = "images/Sealed.png";
 const ENVELOPE_OPENING = "images/Opening.png";
 const ENVELOPE_OPEN = "images/Open.png";
-const SECRET_SCRATCH_NOTE = "Ты котик <3";
+const SECRET_SCRATCH_NOTE = "Хуесос <3";
 const CONFESSION_LETTER =
   "Мне не описать словами как я рада что ты у меня есть.\n" +
   "Я обожаю проводить с тобой время.\n" +
@@ -25,12 +25,14 @@ const DAY4_PRIZE_TEXT =
   "Шлюха\n\n" +
   "Твой приз это я";
 
+const DAY5_TG_USERNAME = "mar1donna";
+
 const DAYS = [
   { num: 1,  unlockDay: 6,  color: "sq-green", pat: "pat-dots",    sqImage: "", sqLabel: "", title: "Сегодня Миколайчик и к тебе пришел", text: "Ты себя хорошо вел в этом году, так что он тебе принес подарок. Но не радуйся, другие дни будут не такие щедрые. ", image: "", linkText: "", linkUrl: "" },
   { num: 2,  unlockDay: 7,  color: "sq-cream", pat: "pat-grid",    sqImage: "", sqLabel: "", title: "Если ответишь на все вопросы, получишь лям баксов)", text: "", image: "", linkText: "", linkUrl: "", isDay2Quiz: true },
   { num: 3,  unlockDay: 8,  color: "sq-green", pat: "pat-cross",   sqImage: "", sqLabel: "", title: "Окошко №3", text: "", image: "", linkText: "", linkUrl: "", isDay3Challenge: true },
   { num: 4,  unlockDay: 9,  color: "sq-rust",  pat: "pat-stripes", sqImage: "", sqLabel: "", title: "Окошко №4", text: "", image: "", linkText: "", linkUrl: "", isDay4Hangman: true },
-  { num: 5,  unlockDay: 10, color: "sq-cream", pat: "pat-dots",    sqImage: "", sqLabel: "", title: "Окошко №5", text: "Я так делаю, но ты так не делай))", image: "", linkText: "", linkUrl: "" },
+  { num: 5,  unlockDay: 10, color: "sq-cream", pat: "pat-dots",    sqImage: "", sqLabel: "", title: "Пожелание на будущее", text: "", image: "", linkText: "", linkUrl: "", isDay5Capsule: true },
   { num: 6,  unlockDay: 11, color: "sq-plum",  pat: "pat-grid",    sqImage: "", sqLabel: "", title: "Окошко №6", text: "Я так делаю, но ты так не делай))", image: "", linkText: "", linkUrl: "" },
   { num: 7,  unlockDay: 12, color: "sq-green", pat: "pat-stripes", sqImage: "", sqLabel: "", title: "Окошко №7", text: "Я так делаю, но ты так не делай))", image: "", linkText: "", linkUrl: "" },
   { num: 8,  unlockDay: 13, color: "sq-cream", pat: "pat-cross",   sqImage: "", sqLabel: "", title: "Окошко №8", text: "Я так делаю, но ты так не делай))", image: "", linkText: "", linkUrl: "" },
@@ -876,6 +878,121 @@ function renderDay4Hangman() {
   drawGame();
 }
 
+function renderDay5Capsule() {
+  modalTitle.textContent = "Капсула на будущее";
+  modalText.textContent = "Напиши что ты хочешь сделать когда мы встретимся";
+
+  modalMedia.innerHTML = `
+    <div style="max-width: 350px; margin: 4px auto 0; text-align: center;">
+      <textarea
+        id="day5CapsuleInput"
+        rows="3"
+        placeholder="Например: выпить пива"
+        class="deal-no-grow"
+        style="
+          width: 100%;
+          box-sizing: border-box;
+          padding: 8px 10px;
+          border-radius: 8px;
+          border: 1.5px solid #b8423b;
+          background: #fffaf0;
+          color: #3d1814;
+          font-family: inherit;
+          font-size: 0.86rem;
+          line-height: 1.35;
+          resize: none;
+        "
+      ></textarea>
+
+      <button
+        id="day5SendTgBtn"
+        type="button"
+        class="deal-no-grow"
+        style="
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 100%;
+          margin-top: 8px;
+          padding: 9px 14px;
+          border-radius: 8px;
+          border: 1.5px solid #b8423b;
+          background: #b8423b;
+          color: #fffaf0;
+          font-weight: 700;
+          font-size: 0.88rem;
+          cursor: pointer;
+        "
+      >Отправить в Telegram</button>
+
+      <button
+        id="day5CopyBtn"
+        type="button"
+        class="deal-no-grow"
+        style="
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 100%;
+          margin-top: 6px;
+          padding: 7px 12px;
+          border-radius: 8px;
+          border: 1.5px solid #b8423b;
+          background: #fffaf0;
+          color: #3d1814;
+          font-weight: 700;
+          font-size: 0.82rem;
+          cursor: pointer;
+        "
+      >Скопировать текст</button>
+
+      <p id="day5CapsuleStatus" style="
+        min-height: 18px;
+        margin-top: 6px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #9e2d27;
+      "></p>
+    </div>
+  `;
+
+  const inputEl = document.getElementById("day5CapsuleInput");
+  const sendBtn = document.getElementById("day5SendTgBtn");
+  const copyBtn = document.getElementById("day5CopyBtn");
+  const statusEl = document.getElementById("day5CapsuleStatus");
+
+  function buildMessage() {
+    const wish = (inputEl?.value || "").trim();
+    return `Капсула на будущее (окошко №5): ${wish}`;
+  }
+
+  sendBtn.addEventListener("click", () => {
+    const wish = (inputEl?.value || "").trim();
+    if (!wish) {
+      statusEl.textContent = "Сначала напиши желание";
+      return;
+    }
+    const url = `https://t.me/${encodeURIComponent(DAY5_TG_USERNAME)}?text=${encodeURIComponent(buildMessage())}`;
+    statusEl.textContent = "Открываю Telegram — нажми отправить там";
+    window.open(url, "_blank", "noopener,noreferrer");
+  });
+
+  copyBtn.addEventListener("click", async () => {
+    const wish = (inputEl?.value || "").trim();
+    if (!wish) {
+      statusEl.textContent = "Сначала напиши желание";
+      return;
+    }
+    const msg = buildMessage();
+    try {
+      await navigator.clipboard.writeText(msg);
+      statusEl.textContent = "Скопировано";
+    } catch {
+      statusEl.textContent = "Не удалось скопировать автоматически";
+    }
+  });
+}
+
 function renderDayBody(item) {
   modalDate.textContent = `Окошко №${item.num} · ${item.unlockDay} декабря`;
   modalLink.hidden = true;
@@ -887,6 +1004,8 @@ function renderDayBody(item) {
     renderDay3Challenge();
   } else if (item.isDay4Hangman) {
     renderDay4Hangman();
+  } else if (item.isDay5Capsule) {
+    renderDay5Capsule();
   } else {
     modalTitle.textContent = item.title;
     modalText.textContent = item.text;
