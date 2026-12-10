@@ -2,13 +2,13 @@ const CALENDAR_YEAR = 2026;
 const UK_TIMEZONE = "Europe/London";
 const STORAGE_KEY = `advent_squares_1_20_${CALENDAR_YEAR}_uk_warn_v1`;
 const MOON_IMAGE = "images/moon.jpg";
-const VIRGO_HOROSCOPE = "Звезды предупреждают: сегодня стоит быть аккуратным и не доверять какаколе и странным кнопкам.";
+const VIRGO_HOROSCOPE = "Звезды предупреждают, что сегодня тебе придется поработать своей драгоценной головкой)))";
 const WIDE_NUMS = new Set([2, 5, 8, 12, 15, 19]);
 
 const ENVELOPE_SEALED = "images/Sealed.png";
 const ENVELOPE_OPENING = "images/Opening.png";
 const ENVELOPE_OPEN = "images/Open.png";
-const SECRET_SCRATCH_NOTE = "Хуесос <3";
+const SECRET_SCRATCH_NOTE = "Мяу <3";
 const CONFESSION_LETTER =
   "Мне не описать словами как я рада что ты у меня есть.\n" +
   "Я обожаю проводить с тобой время.\n" +
@@ -26,6 +26,8 @@ const DAY4_PRIZE_TEXT =
   "Твой приз это я";
 
 const DAY5_TG_USERNAME = "mar1donna";
+const DAY6_DONE_TITLE = "Окошко №6";
+const DAY6_DONE_TEXT = "умничка";
 
 const DAYS = [
   { num: 1,  unlockDay: 6,  color: "sq-green", pat: "pat-dots",    sqImage: "", sqLabel: "", title: "Сегодня Миколайчик и к тебе пришел", text: "Ты себя хорошо вел в этом году, так что он тебе принес подарок. Но не радуйся, другие дни будут не такие щедрые. ", image: "", linkText: "", linkUrl: "" },
@@ -33,7 +35,7 @@ const DAYS = [
   { num: 3,  unlockDay: 8,  color: "sq-green", pat: "pat-cross",   sqImage: "", sqLabel: "", title: "Окошко №3", text: "", image: "", linkText: "", linkUrl: "", isDay3Challenge: true },
   { num: 4,  unlockDay: 9,  color: "sq-rust",  pat: "pat-stripes", sqImage: "", sqLabel: "", title: "Окошко №4", text: "", image: "", linkText: "", linkUrl: "", isDay4Hangman: true },
   { num: 5,  unlockDay: 10, color: "sq-cream", pat: "pat-dots",    sqImage: "", sqLabel: "", title: "Пожелание на будущее", text: "", image: "", linkText: "", linkUrl: "", isDay5Capsule: true },
-  { num: 6,  unlockDay: 11, color: "sq-plum",  pat: "pat-grid",    sqImage: "", sqLabel: "", title: "Окошко №6", text: "Я так делаю, но ты так не делай))", image: "", linkText: "", linkUrl: "" },
+  { num: 6,  unlockDay: 11, color: "sq-plum",  pat: "pat-grid",    sqImage: "", sqLabel: "", title: "Кроссворд", text: "", image: "", linkText: "", linkUrl: "", isDay6Crossword: true },
   { num: 7,  unlockDay: 12, color: "sq-green", pat: "pat-stripes", sqImage: "", sqLabel: "", title: "Окошко №7", text: "Я так делаю, но ты так не делай))", image: "", linkText: "", linkUrl: "" },
   { num: 8,  unlockDay: 13, color: "sq-cream", pat: "pat-cross",   sqImage: "", sqLabel: "", title: "Окошко №8", text: "Я так делаю, но ты так не делай))", image: "", linkText: "", linkUrl: "" },
   { num: 9,  unlockDay: 14, color: "sq-green", pat: "pat-grid",    sqImage: "", sqLabel: "", title: "Окошко №9", text: "Я так делаю, но ты так не делай))", image: "", linkText: "", linkUrl: "" },
@@ -993,6 +995,290 @@ function renderDay5Capsule() {
   });
 }
 
+function showEnvelopeAfterCrossword(item) {
+  clearAnimTimers();
+
+  modalDate.textContent = `Окошко №${item.num} · ${item.unlockDay} декабря`;
+  modalTitle.textContent = "";
+  modalMedia.innerHTML = "";
+  modalText.textContent = "";
+  modalLink.hidden = true;
+  modalLink.href = "#";
+
+  if (envelopeContentEl) envelopeContentEl.style.opacity = "0";
+  if (envelopeBgImg) envelopeBgImg.src = ENVELOPE_SEALED;
+
+  modalBackdrop.classList.add("is-open");
+  modalBackdrop.setAttribute("aria-hidden", "false");
+
+  animTimers.push(
+    setTimeout(() => {
+      if (envelopeBgImg) envelopeBgImg.src = ENVELOPE_OPENING;
+    }, 450)
+  );
+
+  animTimers.push(
+    setTimeout(() => {
+      if (envelopeBgImg) envelopeBgImg.src = ENVELOPE_OPEN;
+    }, 950)
+  );
+
+  animTimers.push(
+    setTimeout(() => {
+      modalTitle.textContent = DAY6_DONE_TITLE;
+      modalText.textContent = DAY6_DONE_TEXT;
+      if (envelopeContentEl) envelopeContentEl.style.opacity = "1";
+    }, 1300)
+  );
+}
+
+function openStandaloneCrosswordWindow(item) {
+  const existing = document.getElementById("day6StandaloneBackdrop");
+  if (existing) existing.remove();
+
+  // В слове ПАРАЛЛЕЛЕПИПЕД 14 букв:
+  // 1:П 2:А 3:Р 4:А 5:Л 6:Л 7:Е 8:Л 9:Е 10:П 11:И 12:П 13:Е 14:Д
+  const mainWord = "ПАРАЛЛЕЛЕПИПЕД";
+  const entries = [
+    { num: 1,  row: 0,  answer: "ПЁС",      hitCol: 0, clue: "1 Строгий хозяин в доме сидит, да за домом глядит." },
+    { num: 2,  row: 1,  answer: "ПАВЛИН",   hitCol: 1, clue: "2 Хвост распустит - словно веер, весь в глазах и переливах, ходит важно и красиво." },
+    { num: 3,  row: 2,  answer: "КОРЕНЬ",   hitCol: 2, clue: "3 Есть и у дерева, и у зуба, и у слова." },
+    { num: 4,  row: 3,  answer: "ОБЛАКО",   hitCol: 3, clue: "4 Плывёт по небу без крыльев и парусов." },
+    { num: 5,  row: 4,  answer: "УГОЛ",     hitCol: 3, clue: "5 Место, куда часто отправляют провинившихся." },
+    { num: 6,  row: 5,  answer: "ЛЕС",      hitCol: 0, clue: "6 Много деревьев вместе, где можно заблудиться." },
+    { num: 7,  row: 6,  answer: "СНЕГ",     hitCol: 2, clue: "7 Зимой падает, а весной превращается в лужу." },
+    { num: 8,  row: 7,  answer: "КАПЛЯ",    hitCol: 3, clue: "8 В море незаметна, в стакане - решающая." },
+    { num: 9,  row: 8,  answer: "ТЕМНОТА",  hitCol: 1, clue: "9 Исчезает сразу, как только щёлкнешь выключателем." },
+    { num: 10, row: 9,  answer: "ПЕСОК",    hitCol: 0, clue: "10 Состоит из миллионов крошечных зёрнышек." },
+    { num: 11, row: 10, answer: "ЗИМА",     hitCol: 1, clue: "11 Время года, когда чаще всего хочется под плед." },
+    { num: 12, row: 11, answer: "ПЕСНЯ",    hitCol: 0, clue: "12 В ней есть слова и мелодия, но нельзя потрогать." },
+    { num: 13, row: 12, answer: "ВЕЧЕР",    hitCol: 1, clue: "13 Время суток между днём и ночью." },
+    { num: 14, row: 13, answer: "ДОЖДЬ",    hitCol: 0, clue: "14 Идёт с неба, но ног не имеет." }
+  ];
+
+  let minCol = 0;
+  let maxCol = 0;
+
+  const cellMap = new Map();
+  for (let r = 0; r < mainWord.length; r++) {
+    cellMap.set(`${r},0`, {
+      letter: mainWord[r],
+      isMain: true,
+      num: r + 1
+    });
+  }
+
+  entries.forEach((entry) => {
+    const cleanAns = entry.answer.replace(/Ё/g, "Е");
+    for (let i = 0; i < cleanAns.length; i++) {
+      const c = i - entry.hitCol;
+      if (c < minCol) minCol = c;
+      if (c > maxCol) maxCol = c;
+      const key = `${entry.row},${c}`;
+      if (!cellMap.has(key)) {
+        cellMap.set(key, {
+          letter: cleanAns[i],
+          isMain: false,
+          num: ""
+        });
+      }
+    }
+  });
+
+  const gridRowsHtml = Array.from({ length: mainWord.length }, (_, r) => {
+    const cells = [];
+    for (let c = minCol; c <= maxCol; c++) {
+      const info = cellMap.get(`${r},${c}`);
+      if (!info) {
+        cells.push(`<div style="width:24px;height:24px;"></div>`);
+        continue;
+      }
+      cells.push(`
+        <div style="position:relative;width:24px;height:24px;">
+          ${
+            info.num
+              ? `<span style="position:absolute;top:1px;left:2px;font-size:0.54rem;font-weight:900;color:#9e2d27;z-index:2;pointer-events:none;line-height:1;">${info.num}</span>`
+              : ""
+          }
+          <input
+            type="text"
+            maxlength="1"
+            data-r="${r}"
+            data-c="${c}"
+            class="cw-standalone-cell"
+            style="
+              width: 24px;
+              height: 24px;
+              padding: 0;
+              text-align: center;
+              text-transform: uppercase;
+              font-weight: 800;
+              font-size: 0.82rem;
+              line-height: 1;
+              border-radius: 4px;
+              border: 1.5px solid ${info.isMain ? "#9e2d27" : "#b8423b"};
+              background: ${info.isMain ? "#ffe8cc" : "#fffaf0"};
+              color: #3d1814;
+              box-sizing: border-box;
+            "
+          />
+        </div>
+      `);
+    }
+    return `<div style="display:flex;justify-content:center;gap:2px;margin-bottom:2px;">${cells.join("")}</div>`;
+  }).join("");
+
+  const cluesHtml = entries
+    .map((x) => `<div style="margin:3px 0;font-size:0.8rem;line-height:1.3;color:#3d1814;text-align:left;">${x.clue}</div>`)
+    .join("");
+
+  const backdrop = document.createElement("div");
+  backdrop.id = "day6StandaloneBackdrop";
+  backdrop.style.cssText = `
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(18, 6, 5, 0.78);
+    backdrop-filter: blur(4px);
+  `;
+
+  backdrop.innerHTML = `
+    <div style="
+      position: relative;
+      width: 100%;
+      max-width: 820px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px 22px;
+      border-radius: 16px;
+      background: #fffaf0;
+      border: 2px solid #b8423b;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+      color: #3d1814;
+    ">
+      <button
+        id="day6StandaloneClose"
+        type="button"
+        aria-label="Закрыть"
+        style="
+          position: sticky;
+          float: right;
+          top: 0;
+          width: 34px;
+          height: 34px;
+          border-radius: 50%;
+          border: 1.5px solid #b8423b;
+          background: #fffaf0;
+          color: #9e2d27;
+          font-size: 1.15rem;
+          font-weight: 800;
+          cursor: pointer;
+        "
+      >✕</button>
+
+      <div style="font-size:0.8rem;font-weight:700;color:#9e2d27;text-align:center;">
+        Окошко №${item.num} · ${item.unlockDay} декабря
+      </div>
+      <h2 style="margin:4px 0 14px;font-size:1.35rem;text-align:center;color:#3d1814;">
+        Кроссворд
+      </h2>
+
+      <div style="
+        display: grid;
+        grid-template-columns: minmax(220px, 1fr) minmax(260px, 1.35fr);
+        gap: 18px;
+        align-items: start;
+      ">
+        <div style="padding: 6px; border-radius: 10px; background: rgba(184, 66, 59, 0.06);">
+          ${gridRowsHtml}
+        </div>
+
+        <div style="
+          padding: 10px 12px;
+          border-radius: 10px;
+          background: rgba(184, 66, 59, 0.08);
+        ">
+          ${cluesHtml}
+          <p style="margin:8px 0 0;font-size:0.78rem;line-height:1.3;color:#5b2822;">
+            <b></b>
+          </p>
+        </div>
+      </div>
+
+      <button
+        id="day6StandaloneCheck"
+        type="button"
+        style="
+          display: block;
+          width: 100%;
+          margin-top: 14px;
+          padding: 10px 16px;
+          border-radius: 9px;
+          border: 1.5px solid #b8423b;
+          background: #b8423b;
+          color: #fffaf0;
+          font-weight: 700;
+          font-size: 0.94rem;
+          cursor: pointer;
+        "
+      >Проверить</button>
+
+      <p id="day6StandaloneStatus" style="
+        min-height: 20px;
+        margin-top: 8px;
+        text-align: center;
+        font-size: 0.86rem;
+        font-weight: 700;
+        color: #9e2d27;
+      "></p>
+    </div>
+  `;
+
+  document.body.appendChild(backdrop);
+
+  const closeStandalone = () => backdrop.remove();
+
+  backdrop.addEventListener("click", (e) => {
+    if (e.target === backdrop) closeStandalone();
+  });
+  document.getElementById("day6StandaloneClose").addEventListener("click", closeStandalone);
+
+  const inputs = [...backdrop.querySelectorAll(".cw-standalone-cell")];
+  inputs.forEach((inp, idx) => {
+    inp.addEventListener("input", () => {
+      inp.value = inp.value.replace(/[^а-яА-ЯёЁ]/g, "").toUpperCase().replace(/Ё/g, "Е").slice(-1);
+      if (inp.value && idx + 1 < inputs.length) {
+        inputs[idx + 1].focus();
+      }
+    });
+  });
+
+  document.getElementById("day6StandaloneCheck").addEventListener("click", () => {
+    let allOk = true;
+    for (const [key, info] of cellMap.entries()) {
+      const [r, c] = key.split(",");
+      const el = backdrop.querySelector(`.cw-standalone-cell[data-r="${r}"][data-c="${c}"]`);
+      const val = (el?.value || "").trim().toUpperCase().replace(/Ё/g, "Е");
+      if (val !== info.letter) {
+        allOk = false;
+        break;
+      }
+    }
+
+    if (allOk) {
+      closeStandalone();
+      showEnvelopeAfterCrossword(item);
+    } else {
+      const statusEl = document.getElementById("day6StandaloneStatus");
+      statusEl.textContent = "Где-то буква не та — проверь ответы и пересечения.";
+    }
+  });
+}
+
 function renderDayBody(item) {
   modalDate.textContent = `Окошко №${item.num} · ${item.unlockDay} декабря`;
   modalLink.hidden = true;
@@ -1020,6 +1306,11 @@ function renderDayBody(item) {
 }
 
 function openModal(item) {
+  if (item.isDay6Crossword) {
+    openStandaloneCrosswordWindow(item);
+    return;
+  }
+
   clearAnimTimers();
 
   modalDate.textContent = `Окошко №${item.num} · ${item.unlockDay} декабря`;
@@ -1231,6 +1522,11 @@ warnBackdrop.addEventListener("click", (event) => {
 
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
+    const standalone = document.getElementById("day6StandaloneBackdrop");
+    if (standalone) {
+      standalone.remove();
+      return;
+    }
     closeModal();
     closeWarning();
   }
