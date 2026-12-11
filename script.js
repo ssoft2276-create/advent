@@ -2,13 +2,13 @@ const CALENDAR_YEAR = 2026;
 const UK_TIMEZONE = "Europe/London";
 const STORAGE_KEY = `advent_squares_1_20_${CALENDAR_YEAR}_uk_warn_v1`;
 const MOON_IMAGE = "images/moon.jpg";
-const VIRGO_HOROSCOPE = "Звезды предупреждают, что сегодня тебе придется поработать своей драгоценной головкой)))";
+const VIRGO_HOROSCOPE = "Звезды предупреждают, сегодня не надо ждать чудес и не нажимать на подозрительно честные кнопки, рискуешь получить ровно то, что и написано)";
 const WIDE_NUMS = new Set([2, 5, 8, 12, 15, 19]);
 
 const ENVELOPE_SEALED = "images/Sealed.png";
 const ENVELOPE_OPENING = "images/Opening.png";
 const ENVELOPE_OPEN = "images/Open.png";
-const SECRET_SCRATCH_NOTE = "Мяу <3";
+const SECRET_SCRATCH_NOTE = "Сегодня главный твой приз это я <3";
 const CONFESSION_LETTER =
   "Мне не описать словами как я рада что ты у меня есть.\n" +
   "Я обожаю проводить с тобой время.\n" +
@@ -28,6 +28,7 @@ const DAY4_PRIZE_TEXT =
 const DAY5_TG_USERNAME = "mar1donna";
 const DAY6_DONE_TITLE = "Окошко №6";
 const DAY6_DONE_TEXT = "умничка";
+const DAY7_NOTHING_REPLY = "Я же говорила, сегодня ничего. Давай, гуляй)";
 
 const DAYS = [
   { num: 1,  unlockDay: 6,  color: "sq-green", pat: "pat-dots",    sqImage: "", sqLabel: "", title: "Сегодня Миколайчик и к тебе пришел", text: "Ты себя хорошо вел в этом году, так что он тебе принес подарок. Но не радуйся, другие дни будут не такие щедрые. ", image: "", linkText: "", linkUrl: "" },
@@ -36,7 +37,7 @@ const DAYS = [
   { num: 4,  unlockDay: 9,  color: "sq-rust",  pat: "pat-stripes", sqImage: "", sqLabel: "", title: "Окошко №4", text: "", image: "", linkText: "", linkUrl: "", isDay4Hangman: true },
   { num: 5,  unlockDay: 10, color: "sq-cream", pat: "pat-dots",    sqImage: "", sqLabel: "", title: "Пожелание на будущее", text: "", image: "", linkText: "", linkUrl: "", isDay5Capsule: true },
   { num: 6,  unlockDay: 11, color: "sq-plum",  pat: "pat-grid",    sqImage: "", sqLabel: "", title: "Кроссворд", text: "", image: "", linkText: "", linkUrl: "", isDay6Crossword: true },
-  { num: 7,  unlockDay: 12, color: "sq-green", pat: "pat-stripes", sqImage: "", sqLabel: "", title: "Окошко №7", text: "Я так делаю, но ты так не делай))", image: "", linkText: "", linkUrl: "" },
+  { num: 7,  unlockDay: 12, color: "sq-green", pat: "pat-stripes", sqImage: "", sqLabel: "", title: "Окошко №7", text: "", image: "", linkText: "", linkUrl: "", isDay7Nothing: true },
   { num: 8,  unlockDay: 13, color: "sq-cream", pat: "pat-cross",   sqImage: "", sqLabel: "", title: "Окошко №8", text: "Я так делаю, но ты так не делай))", image: "", linkText: "", linkUrl: "" },
   { num: 9,  unlockDay: 14, color: "sq-green", pat: "pat-grid",    sqImage: "", sqLabel: "", title: "Окошко №9", text: "Я так делаю, но ты так не делай))", image: "", linkText: "", linkUrl: "" },
   { num: 10, unlockDay: 15, color: "sq-rust",  pat: "pat-dots",    sqImage: "", sqLabel: "", title: "Окошко №10", text: "Я так делаю, но ты так не делай))", image: "", linkText: "", linkUrl: "" },
@@ -995,6 +996,47 @@ function renderDay5Capsule() {
   });
 }
 
+function renderDay7Nothing() {
+  modalTitle.textContent = "Окошко №7";
+  modalText.textContent = "";
+  modalMedia.innerHTML = `
+    <div style="max-width: 320px; margin: 6px auto 0; text-align: center;">
+      <button
+        id="day7NothingBtn"
+        type="button"
+        class="deal-no-grow"
+        style="
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 100%;
+          padding: 10px 16px;
+          border-radius: 8px;
+          border: 1.5px solid #b8423b;
+          background: #b8423b;
+          color: #fffaf0;
+          font-weight: 700;
+          font-size: 0.92rem;
+          cursor: pointer;
+        "
+      >Ничего</button>
+      <p id="day7NothingMsg" style="
+        min-height: 24px;
+        margin-top: 10px;
+        font-size: 0.88rem;
+        font-weight: 700;
+        line-height: 1.35;
+        color: #3d1814;
+      "></p>
+    </div>
+  `;
+
+  document.getElementById("day7NothingBtn").addEventListener("click", () => {
+    const msgEl = document.getElementById("day7NothingMsg");
+    if (msgEl) msgEl.textContent = DAY7_NOTHING_REPLY;
+  });
+}
+
 function showEnvelopeAfterCrossword(item) {
   clearAnimTimers();
 
@@ -1292,6 +1334,8 @@ function renderDayBody(item) {
     renderDay4Hangman();
   } else if (item.isDay5Capsule) {
     renderDay5Capsule();
+  } else if (item.isDay7Nothing) {
+    renderDay7Nothing();
   } else {
     modalTitle.textContent = item.title;
     modalText.textContent = item.text;
