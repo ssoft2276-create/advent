@@ -2,7 +2,7 @@ const CALENDAR_YEAR = 2026;
 const UK_TIMEZONE = "Europe/London";
 const STORAGE_KEY = `advent_squares_1_20_${CALENDAR_YEAR}_uk_warn_v1`;
 const MOON_IMAGE = "images/moon.jpg";
-const VIRGO_HOROSCOPE = "Звезды предупреждают, сегодня не надо ждать чудес и не нажимать на подозрительно честные кнопки, рискуешь получить ровно то, что и написано)";
+const VIRGO_HOROSCOPE = "Сегодня звёзды на твоей стороне ровно настолько, насколько ты сам не накосячишь";
 const WIDE_NUMS = new Set([2, 5, 8, 12, 15, 19]);
 
 const ENVELOPE_SEALED = "images/Sealed.png";
@@ -30,6 +30,15 @@ const DAY6_DONE_TITLE = "Окошко №6";
 const DAY6_DONE_TEXT = "умничка";
 const DAY7_NOTHING_REPLY = "Я же говорила, сегодня ничего. Давай, гуляй)";
 
+const DAY8_WALK_PAIRS = [
+  { id: "p1", img: "images/walk1.jpg", place: "Наша квартира" },
+  { id: "p2", img: "images/walk2.jpg", place: "Японский сад" },
+  { id: "p3", img: "images/walk3.jpg", place: "Зоопарк" },
+  { id: "p4", img: "images/walk4.jpg", place: "Дорога к лидлу" }
+];
+
+const DAY9_MIRROR_IMAGE = "images/mirror.jpg";
+
 const DAYS = [
   { num: 1,  unlockDay: 6,  color: "sq-green", pat: "pat-dots",    sqImage: "", sqLabel: "", title: "Сегодня Миколайчик и к тебе пришел", text: "Ты себя хорошо вел в этом году, так что он тебе принес подарок. Но не радуйся, другие дни будут не такие щедрые. ", image: "", linkText: "", linkUrl: "" },
   { num: 2,  unlockDay: 7,  color: "sq-cream", pat: "pat-grid",    sqImage: "", sqLabel: "", title: "Если ответишь на все вопросы, получишь лям баксов)", text: "", image: "", linkText: "", linkUrl: "", isDay2Quiz: true },
@@ -38,8 +47,8 @@ const DAYS = [
   { num: 5,  unlockDay: 10, color: "sq-cream", pat: "pat-dots",    sqImage: "", sqLabel: "", title: "Пожелание на будущее", text: "", image: "", linkText: "", linkUrl: "", isDay5Capsule: true },
   { num: 6,  unlockDay: 11, color: "sq-plum",  pat: "pat-grid",    sqImage: "", sqLabel: "", title: "Кроссворд", text: "", image: "", linkText: "", linkUrl: "", isDay6Crossword: true },
   { num: 7,  unlockDay: 12, color: "sq-green", pat: "pat-stripes", sqImage: "", sqLabel: "", title: "Окошко №7", text: "", image: "", linkText: "", linkUrl: "", isDay7Nothing: true },
-  { num: 8,  unlockDay: 13, color: "sq-cream", pat: "pat-cross",   sqImage: "", sqLabel: "", title: "Окошко №8", text: "Я так делаю, но ты так не делай))", image: "", linkText: "", linkUrl: "" },
-  { num: 9,  unlockDay: 14, color: "sq-green", pat: "pat-grid",    sqImage: "", sqLabel: "", title: "Окошко №9", text: "Я так делаю, но ты так не делай))", image: "", linkText: "", linkUrl: "" },
+  { num: 8,  unlockDay: 13, color: "sq-cream", pat: "pat-cross",   sqImage: "", sqLabel: "", title: "Окошко №8", text: "", image: "", linkText: "", linkUrl: "", isDay8Match: true },
+  { num: 9,  unlockDay: 14, color: "sq-green", pat: "pat-grid",    sqImage: "", sqLabel: "", title: "Взломай сейф", text: "", image: "", linkText: "", linkUrl: "", isDay9Safe: true },
   { num: 10, unlockDay: 15, color: "sq-rust",  pat: "pat-dots",    sqImage: "", sqLabel: "", title: "Окошко №10", text: "Я так делаю, но ты так не делай))", image: "", linkText: "", linkUrl: "" },
   { num: 11, unlockDay: 16, color: "sq-cream", pat: "pat-stripes", sqImage: "", sqLabel: "", title: "Окошко №11", text: "Я так делаю, но ты так не делай))", image: "", linkText: "", linkUrl: "" },
   { num: 12, unlockDay: 17, color: "sq-green", pat: "pat-cross",   sqImage: "", sqLabel: "", title: "Окошко №12", text: "Я так делаю, но ты так не делай))", image: "", linkText: "", linkUrl: "" },
@@ -189,6 +198,304 @@ function closeWarning() {
 function updateProgress() {
   const count = getOpenedNums().length;
   progressEl.textContent = `Открыто: ${count} из ${DAYS.length}`;
+}
+
+function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function openWalkPhotoLightbox(walkItem) {
+  const existing = document.getElementById("day8PhotoLightbox");
+  if (existing) existing.remove();
+
+  const box = document.createElement("div");
+  box.id = "day8PhotoLightbox";
+  box.style.cssText = `
+    position: fixed;
+    inset: 0;
+    z-index: 2500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(12, 4, 4, 0.86);
+    backdrop-filter: blur(4px);
+  `;
+
+  box.innerHTML = `
+    <div style="
+      position: relative;
+      max-width: 92vw;
+      max-height: 88vh;
+      padding: 12px;
+      border-radius: 14px;
+      background: #fffaf0;
+      border: 2px solid #b8423b;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      text-align: center;
+      color: #3d1814;
+    ">
+      <button
+        id="day8PhotoLightboxClose"
+        type="button"
+        aria-label="Закрыть фото"
+        style="
+          position: absolute;
+          top: 8px;
+          right: 8px;
+          width: 32px;
+          height: 32px;
+          border-radius: 50%;
+          border: 1.5px solid #b8423b;
+          background: #fffaf0;
+          color: #9e2d27;
+          font-size: 1.05rem;
+          font-weight: 800;
+          cursor: pointer;
+        "
+      >✕</button>
+
+      <img
+        src="${walkItem.img}"
+        alt="${walkItem.place}"
+        style="
+          display: block;
+          max-width: min(82vw, 680px);
+          max-height: 72vh;
+          width: auto;
+          height: auto;
+          object-fit: contain;
+          border-radius: 10px;
+          margin: 0 auto;
+        "
+      />
+    </div>
+  `;
+
+  document.body.appendChild(box);
+  const closeBox = () => box.remove();
+  box.addEventListener("click", (e) => {
+    if (e.target === box) closeBox();
+  });
+  document.getElementById("day8PhotoLightboxClose").addEventListener("click", closeBox);
+}
+
+function renderDay8Match() {
+  modalTitle.textContent = "Соедини картинку и место";
+  modalText.textContent = "";
+
+  const leftPhotos = shuffleArray(DAY8_WALK_PAIRS);
+  const rightPlaces = shuffleArray(DAY8_WALK_PAIRS);
+
+  let selectedLeftId = null;
+  let selectedRightId = null;
+  const matchedIds = new Set();
+
+  const expandIconSvg = `
+    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polyline points="10 3 13 3 13 6"></polyline>
+      <polyline points="6 13 3 13 3 10"></polyline>
+      <line x1="13" y1="3" x2="9.5" y2="6.5"></line>
+      <line x1="3" y1="13" x2="6.5" y2="9.5"></line>
+    </svg>
+  `;
+
+  function drawBoard(statusMsg = "Выбери фотку и подходящее место") {
+    const badgeColors = ["#b8423b", "#4d7c5b", "#8a5a2b", "#6b3f6e"];
+
+    const leftHtml = leftPhotos
+      .map((item) => {
+        const isMatched = matchedIds.has(item.id);
+        const isSelected = selectedLeftId === item.id;
+        const pairIndex = DAY8_WALK_PAIRS.findIndex((p) => p.id === item.id);
+        const badgeColor = badgeColors[pairIndex % badgeColors.length];
+
+        return `
+          <div
+            class="day8-left-card deal-no-grow"
+            data-id="${item.id}"
+            style="
+              position: relative;
+              width: 100%;
+              min-width: 0;
+              margin-bottom: 8px;
+              border-radius: 7px;
+              ${isSelected && !isMatched ? "outline: 2.5px solid #d93829; outline-offset: 2px;" : ""}
+              ${isMatched ? `outline: 2.5px solid ${badgeColor}; outline-offset: 2px;` : ""}
+              cursor: ${isMatched ? "default" : "pointer"};
+              opacity: ${isMatched ? "0.92" : "1"};
+              box-sizing: border-box;
+            "
+          >
+            <img
+              src="${item.img}"
+              alt="${item.place}"
+              style="
+                display: block;
+                width: 100%;
+                height: 105px;
+                object-fit: cover;
+                border-radius: 7px;
+                background: rgba(184, 66, 59, 0.14);
+              "
+            />
+            <button
+              type="button"
+              class="day8-zoom-btn deal-no-grow"
+              data-zoom-id="${item.id}"
+              title="Увеличить фото"
+              aria-label="Увеличить фото"
+              style="
+                position: absolute;
+                right: 5px;
+                bottom: 5px;
+                width: 24px;
+                height: 24px;
+                padding: 0;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 5px;
+                border: 1px solid rgba(61, 24, 20, 0.35);
+                background: rgba(255, 250, 240, 0.92);
+                color: #2b6cb0;
+                cursor: pointer;
+              "
+            >${expandIconSvg}</button>
+            ${
+              isMatched
+                ? `<div style="margin-top: 2px; font-size: 0.65rem; font-weight: 800; color: ${badgeColor}; text-align: center;">✓ пара #${pairIndex + 1}</div>`
+                : ""
+            }
+          </div>
+        `;
+      })
+      .join("");
+
+    const rightHtml = rightPlaces
+      .map((item) => {
+        const isMatched = matchedIds.has(item.id);
+        const isSelected = selectedRightId === item.id;
+        const pairIndex = DAY8_WALK_PAIRS.findIndex((p) => p.id === item.id);
+        const badgeColor = badgeColors[pairIndex % badgeColors.length];
+
+        return `
+          <button
+            type="button"
+            class="day8-right-btn deal-no-grow"
+            data-id="${item.id}"
+            ${isMatched ? "disabled" : ""}
+            style="
+              display: flex;
+              flex-direction: column;
+              justify-content: center;
+              width: 100%;
+              min-width: 0;
+              min-height: 105px;
+              margin-bottom: 8px;
+              padding: 8px 10px;
+              border-radius: 7px;
+              border: 1.5px solid ${isMatched ? badgeColor : isSelected ? "#d93829" : "#b8423b"};
+              background: ${isMatched ? "rgba(77, 124, 91, 0.14)" : isSelected ? "#ffe8cc" : "#fffaf0"};
+              color: #3d1814;
+              text-align: left;
+              cursor: ${isMatched ? "default" : "pointer"};
+              opacity: ${isMatched ? "0.92" : "1"};
+              box-sizing: border-box;
+            "
+          >
+            <div style="font-size: 0.82rem; font-weight: 700; line-height: 1.25;">
+              ${item.place}
+            </div>
+            ${
+              isMatched
+                ? `<div style="margin-top: 4px; font-size: 0.65rem; font-weight: 800; color: ${badgeColor};">✓ пара #${pairIndex + 1}</div>`
+                : ""
+            }
+          </button>
+        `;
+      })
+      .join("");
+
+    modalMedia.innerHTML = `
+      <div style="width: 100%; max-width: 440px; margin: 4px auto 0; text-align: center; box-sizing: border-box;">
+        <div style="
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+          gap: 8px;
+          width: 100%;
+          align-items: start;
+        ">
+          <div style="min-width: 0;">${leftHtml}</div>
+          <div style="min-width: 0;">${rightHtml}</div>
+        </div>
+        <p id="day8MatchStatus" style="
+          min-height: 20px;
+          margin-top: 6px;
+          font-size: 0.8rem;
+          font-weight: 700;
+          color: #9e2d27;
+          line-height: 1.3;
+        ">${statusMsg}</p>
+      </div>
+    `;
+
+    function tryPair() {
+      if (!selectedLeftId || !selectedRightId) return;
+
+      if (selectedLeftId === selectedRightId) {
+        matchedIds.add(selectedLeftId);
+        selectedLeftId = null;
+        selectedRightId = null;
+
+        if (matchedIds.size === DAY8_WALK_PAIRS.length) {
+          drawBoard("Умничка");
+        } else {
+          drawBoard(`Соединено: ${matchedIds.size} из ${DAY8_WALK_PAIRS.length}`);
+        }
+      } else {
+        selectedLeftId = null;
+        selectedRightId = null;
+        drawBoard("Не туда");
+      }
+    }
+
+    modalMedia.querySelectorAll(".day8-zoom-btn").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const zoomId = btn.getAttribute("data-zoom-id");
+        const found = DAY8_WALK_PAIRS.find((p) => p.id === zoomId);
+        if (found) openWalkPhotoLightbox(found);
+      });
+    });
+
+    modalMedia.querySelectorAll(".day8-left-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        const id = card.getAttribute("data-id");
+        if (!id || matchedIds.has(id)) return;
+        selectedLeftId = selectedLeftId === id ? null : id;
+        drawBoard(selectedLeftId ? "Теперь выбери место справа" : "Выбери фотку и подходящее место");
+        tryPair();
+      });
+    });
+
+    modalMedia.querySelectorAll(".day8-right-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-id");
+        if (!id || matchedIds.has(id)) return;
+        selectedRightId = selectedRightId === id ? null : id;
+        drawBoard(selectedRightId ? "Теперь выбери фотку слева" : "Выбери фотку и подходящее место");
+        tryPair();
+      });
+    });
+  }
+
+  drawBoard();
 }
 
 function renderDay2Quiz() {
@@ -1037,6 +1344,169 @@ function renderDay7Nothing() {
   });
 }
 
+function renderDay9Safe() {
+  modalTitle.textContent = "Взломай сейф";
+  modalText.textContent = "";
+
+  const totalRiddles = 4;
+  let currentStep = 0;
+  const collectedDigits = ["_", "_", "_", "_"];
+
+  const riddles = [
+    {
+      title: "1. Сколько зебр у нас в комнате?",
+      desc: "Внимательно осмотрись вокруг.",
+      answer: "0"
+    },
+    {
+      title: "2. Логическая задача",
+      desc: "У тебя 3 коробки: в одной только красные шары, во второй только синие, в третьей - перемешаны. Все таблички перепутаны! Ты достаешь 1 шар из коробки смешанных и он красный. Сколько коробок еще нужно открыть, чтобы точно подписать все три?",
+      answer: "1"
+    },
+    {
+      title: "3. Слова и буквы",
+      desc: "Количество букв в слове КОТ + количество лап у собаки = количество пальцев на одной руке у человека. Сколько будет?",
+      answer: "2"
+    },
+    {
+      title: "4. Первая буква твоего имени",
+      desc: "Догадайся сам.",
+      answer: "1"
+    }
+  ];
+
+  function showInsideSafe() {
+    modalTitle.textContent = "Сейф открыт";
+    modalMedia.innerHTML = `
+      <div style="max-width: 370px; margin: 0 auto; text-align: center;">
+        <img
+          src="${DAY9_MIRROR_IMAGE}"
+          alt="Зеркало"
+          style="
+            display: block;
+            width: 150px;
+            height: 215px;
+            object-fit: cover;
+            margin: 0 auto 10px;
+            border: none;
+            outline: none;
+            box-shadow: none;
+            border-radius: 0;
+          "
+        />
+
+        <div style="
+          margin-top: 4px;
+          font-family: Georgia, serif;
+          font-size: 1rem;
+          font-weight: 700;
+          color: #3d1814;
+        ">
+          Самое дорогое что у меня есть
+        </div>
+      </div>
+    `;
+  }
+
+  function drawSafeScreen() {
+    if (currentStep >= totalRiddles) {
+      showInsideSafe();
+      return;
+    }
+
+    const r = riddles[currentStep];
+
+    const slotsHtml = collectedDigits
+      .map(
+        (d) => `
+          <span style="
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 44px;
+            margin: 0 3px;
+            border: 2px solid #b8423b;
+            border-radius: 8px;
+            background: #ffe8cc;
+            font-weight: 800;
+            font-size: 1.25rem;
+            color: #3d1814;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.15);
+          ">${d}</span>
+        `
+      )
+      .join("");
+
+    modalMedia.innerHTML = `
+      <div style="max-width: 370px; margin: 0 auto; text-align: center;">
+        <div style="display: flex; justify-content: center; margin-bottom: 10px;">
+          ${slotsHtml}
+        </div>
+
+        <div style="
+          padding: 10px 12px;
+          border-radius: 10px;
+          background: rgba(184, 66, 59, 0.08);
+          border: 1.5px solid #b8423b;
+          margin-bottom: 10px;
+        ">
+          <span style="font-size: 0.7rem; font-weight: 800; color: #b8423b; text-transform: uppercase;">Загадка ${currentStep + 1} из 4</span>
+          <h4 style="margin: 3px 0 5px; font-size: 0.9rem; color: #3d1814; line-height: 1.25;">${r.title}</h4>
+          <p style="margin: 0; font-size: 0.8rem; color: #5b2822; line-height: 1.35;">${r.desc}</p>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; max-width: 260px; margin: 0 auto;">
+          ${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+            .map(
+              (num) => `
+                <button
+                  type="button"
+                  class="safe-num-btn deal-no-grow"
+                  data-num="${num}"
+                  style="
+                    width: 44px;
+                    height: 36px;
+                    border-radius: 6px;
+                    border: 1.5px solid #b8423b;
+                    background: #fffaf0;
+                    color: #3d1814;
+                    font-weight: 800;
+                    font-size: 0.95rem;
+                    cursor: pointer;
+                    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+                  "
+                >${num}</button>
+              `
+            )
+            .join("")}
+        </div>
+        <p id="safeStatus" style="min-height: 18px; margin-top: 6px; font-size: 0.8rem; font-weight: 700; color: #9e2d27;"></p>
+      </div>
+    `;
+
+    modalMedia.querySelectorAll(".safe-num-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const pressed = btn.getAttribute("data-num");
+        const statusEl = document.getElementById("safeStatus");
+
+        if (pressed === r.answer) {
+          collectedDigits[currentStep] = pressed;
+          currentStep += 1;
+          drawSafeScreen();
+        } else if (statusEl) {
+          statusEl.textContent = "Не то, попробуй ещё раз";
+          setTimeout(() => {
+            if (statusEl) statusEl.textContent = "";
+          }, 1500);
+        }
+      });
+    });
+  }
+
+  drawSafeScreen();
+}
+
 function showEnvelopeAfterCrossword(item) {
   clearAnimTimers();
 
@@ -1078,8 +1548,6 @@ function openStandaloneCrosswordWindow(item) {
   const existing = document.getElementById("day6StandaloneBackdrop");
   if (existing) existing.remove();
 
-  // В слове ПАРАЛЛЕЛЕПИПЕД 14 букв:
-  // 1:П 2:А 3:Р 4:А 5:Л 6:Л 7:Е 8:Л 9:Е 10:П 11:И 12:П 13:Е 14:Д
   const mainWord = "ПАРАЛЛЕЛЕПИПЕД";
   const entries = [
     { num: 1,  row: 0,  answer: "ПЁС",      hitCol: 0, clue: "1 Строгий хозяин в доме сидит, да за домом глядит." },
@@ -1336,6 +1804,10 @@ function renderDayBody(item) {
     renderDay5Capsule();
   } else if (item.isDay7Nothing) {
     renderDay7Nothing();
+  } else if (item.isDay8Match) {
+    renderDay8Match();
+  } else if (item.isDay9Safe) {
+    renderDay9Safe();
   } else {
     modalTitle.textContent = item.title;
     modalText.textContent = item.text;
@@ -1566,6 +2038,11 @@ warnBackdrop.addEventListener("click", (event) => {
 
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
+    const lightbox = document.getElementById("day8PhotoLightbox");
+    if (lightbox) {
+      lightbox.remove();
+      return;
+    }
     const standalone = document.getElementById("day6StandaloneBackdrop");
     if (standalone) {
       standalone.remove();
