@@ -2,7 +2,7 @@ const CALENDAR_YEAR = 2026;
 const UK_TIMEZONE = "Europe/London";
 const STORAGE_KEY = `advent_squares_1_20_${CALENDAR_YEAR}_uk_warn_v1`;
 const MOON_IMAGE = "images/moon.jpg";
-const VIRGO_HOROSCOPE = "Сегодня звёзды на твоей стороне ровно настолько, насколько ты сам не накосячишь";
+const VIRGO_HOROSCOPE = "Сегодня звёзды говорят не переходить дорогу на красный цвет..........";
 const WIDE_NUMS = new Set([2, 5, 8, 12, 15, 19]);
 
 const ENVELOPE_SEALED = "images/Sealed.png";
@@ -39,6 +39,16 @@ const DAY8_WALK_PAIRS = [
 
 const DAY9_MIRROR_IMAGE = "images/mirror.jpg";
 
+const DAY10_PREDICTIONS = [
+  "Сегодня тебе на голову упадет какаду",
+  "Сегодня нельзя срать с 07:39 до 08:67",
+  "Сегодня у тебя родится сын"
+];
+
+const DAY11_RESET_LABEL = "Сброс нашей любви";
+const DAY11_RESET_ERROR_TITLE = "System invalid";
+const DAY11_RESET_ERROR_TEXT = "я слишком тебя люблю";
+
 const DAYS = [
   { num: 1,  unlockDay: 6,  color: "sq-green", pat: "pat-dots",    sqImage: "", sqLabel: "", title: "Сегодня Миколайчик и к тебе пришел", text: "Ты себя хорошо вел в этом году, так что он тебе принес подарок. Но не радуйся, другие дни будут не такие щедрые. ", image: "", linkText: "", linkUrl: "" },
   { num: 2,  unlockDay: 7,  color: "sq-cream", pat: "pat-grid",    sqImage: "", sqLabel: "", title: "Если ответишь на все вопросы, получишь лям баксов)", text: "", image: "", linkText: "", linkUrl: "", isDay2Quiz: true },
@@ -49,8 +59,8 @@ const DAYS = [
   { num: 7,  unlockDay: 12, color: "sq-green", pat: "pat-stripes", sqImage: "", sqLabel: "", title: "Окошко №7", text: "", image: "", linkText: "", linkUrl: "", isDay7Nothing: true },
   { num: 8,  unlockDay: 13, color: "sq-cream", pat: "pat-cross",   sqImage: "", sqLabel: "", title: "Окошко №8", text: "", image: "", linkText: "", linkUrl: "", isDay8Match: true },
   { num: 9,  unlockDay: 14, color: "sq-green", pat: "pat-grid",    sqImage: "", sqLabel: "", title: "Взломай сейф", text: "", image: "", linkText: "", linkUrl: "", isDay9Safe: true },
-  { num: 10, unlockDay: 15, color: "sq-rust",  pat: "pat-dots",    sqImage: "", sqLabel: "", title: "Окошко №10", text: "Я так делаю, но ты так не делай))", image: "", linkText: "", linkUrl: "" },
-  { num: 11, unlockDay: 16, color: "sq-cream", pat: "pat-stripes", sqImage: "", sqLabel: "", title: "Окошко №11", text: "Я так делаю, но ты так не делай))", image: "", linkText: "", linkUrl: "" },
+  { num: 10, unlockDay: 15, color: "sq-rust",  pat: "pat-dots",    sqImage: "", sqLabel: "", title: "Выбери своё предсказание на сегодня", text: "", image: "", linkText: "", linkUrl: "", isDay10Predictions: true },
+  { num: 11, unlockDay: 15, color: "sq-cream", pat: "pat-stripes", sqImage: "", sqLabel: "", title: "Сброс нашей любви", text: "", image: "", linkText: "", linkUrl: "", isDay11LoveReset: true },
   { num: 12, unlockDay: 17, color: "sq-green", pat: "pat-cross",   sqImage: "", sqLabel: "", title: "Окошко №12", text: "Я так делаю, но ты так не делай))", image: "", linkText: "", linkUrl: "" },
   { num: 13, unlockDay: 18, color: "sq-plum",  pat: "pat-dots",    sqImage: "", sqLabel: "", title: "Окошко №13", text: "Я так делаю, но ты так не делай))", image: "", linkText: "", linkUrl: "" },
   { num: 14, unlockDay: 19, color: "sq-cream", pat: "pat-stripes", sqImage: "", sqLabel: "", title: "Окошко №14", text: "Я так делаю, но ты так не делай))", image: "", linkText: "", linkUrl: "" },
@@ -91,10 +101,19 @@ const warnTitle = document.getElementById("warnTitle");
 const warnText = document.getElementById("warnText");
 
 let animTimers = [];
+let day11IntervalId = null;
+
+function clearDay11Timer() {
+  if (day11IntervalId) {
+    clearInterval(day11IntervalId);
+    day11IntervalId = null;
+  }
+}
 
 function clearAnimTimers() {
   animTimers.forEach((id) => clearTimeout(id));
   animTimers = [];
+  clearDay11Timer();
 }
 
 function getOpenedNums() {
@@ -1507,6 +1526,196 @@ function renderDay9Safe() {
   drawSafeScreen();
 }
 
+function getPaperStripSvg(isChosen) {
+  const fill = isChosen ? "#f2d399" : "#f5e6c8";
+  const stroke = isChosen ? "#9e2d27" : "#8c5a32";
+  return `
+    <svg viewBox="0 0 26 78" style="width: 22px; height: 66px; display: block; margin: 0 auto 6px;">
+      <polygon
+        points="4,2 22,2 23,26 21,52 23,76 3,76 5,52 3,26"
+        fill="${fill}"
+        stroke="${stroke}"
+        stroke-width="1.6"
+        stroke-linejoin="round"
+      />
+    </svg>
+  `;
+}
+
+function renderDay10Predictions() {
+  modalTitle.textContent = "";
+  modalText.textContent = "";
+
+  let chosenIdx = null;
+
+  function drawLeaves() {
+    const ballsHtml = DAY10_PREDICTIONS.map((pred, idx) => {
+      const isChosen = chosenIdx === idx;
+      const isDimmed = chosenIdx !== null && !isChosen;
+
+      return `
+        <button
+          type="button"
+          class="day10-leaf-btn deal-no-grow"
+          data-idx="${idx}"
+          style="
+            flex: 1 1 0;
+            padding: 6px 4px;
+            border: none;
+            outline: none;
+            background: transparent;
+            color: #3d1814;
+            cursor: pointer;
+            opacity: ${isDimmed ? "0.5" : "1"};
+            text-align: center;
+          "
+        >
+          ${getPaperStripSvg(isChosen)}
+          <div style="font-size: 0.78rem; font-weight: 800; color: #3d1814;">
+            Листик ${idx + 1}
+          </div>
+        </button>
+      `;
+    }).join("");
+
+    const noteHtml =
+      chosenIdx !== null
+        ? `
+          <p style="
+            margin-top: 12px;
+            font-family: Georgia, 'Times New Roman', serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+            line-height: 1.45;
+            color: #3d1814;
+            text-align: center;
+          ">${DAY10_PREDICTIONS[chosenIdx]}</p>
+        `
+        : "";
+
+    modalMedia.innerHTML = `
+      <div style="max-width: 340px; margin: 8px auto 0;">
+        <div style="display: flex; gap: 10px; justify-content: center; align-items: flex-end;">
+          ${ballsHtml}
+        </div>
+        ${noteHtml}
+      </div>
+    `;
+
+    modalMedia.querySelectorAll(".day10-leaf-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        chosenIdx = Number(btn.getAttribute("data-idx"));
+        drawLeaves();
+      });
+    });
+  }
+
+  drawLeaves();
+}
+
+function renderDay11LoveReset() {
+  clearDay11Timer();
+  modalTitle.textContent = "";
+  modalText.textContent = "";
+
+  function showResetButton() {
+    modalMedia.innerHTML = `
+      <div style="max-width: 280px; margin: 22px auto 0; text-align: center;">
+        <button
+          id="day11StartResetBtn"
+          type="button"
+          class="deal-no-grow"
+          style="
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1.5px solid #9e2d27;
+            background: #c92a2a;
+            color: #fffaf0;
+            font-weight: 800;
+            font-size: 0.92rem;
+            cursor: pointer;
+          "
+        >Нажми на кнопку</button>
+      </div>
+    `;
+
+    document.getElementById("day11StartResetBtn").addEventListener("click", startCountdown);
+  }
+
+  function showResetError() {
+    clearDay11Timer();
+    modalTitle.textContent = "";
+    modalText.textContent = "";
+    modalMedia.innerHTML = `
+      <div style="max-width: 320px; margin: 18px auto 8px; text-align: center;">
+        <div style="
+          font-family: monospace;
+          font-size: 1.05rem;
+          font-weight: 800;
+          color: #3d1814;
+        ">${DAY11_RESET_ERROR_TITLE}</div>
+        <div style="
+          margin-top: 6px;
+          font-family: Georgia, 'Times New Roman', serif;
+          font-size: 0.92rem;
+          font-weight: 700;
+          color: #3d1814;
+        ">${DAY11_RESET_ERROR_TEXT}</div>
+      </div>
+    `;
+  }
+
+  function startCountdown() {
+    clearDay11Timer();
+    let current = 60;
+
+    modalMedia.innerHTML = `
+      <div style="max-width: 320px; margin: 12px auto 0; text-align: center;">
+        <div style="
+          font-size: 0.92rem;
+          font-weight: 800;
+          color: #3d1814;
+          margin-bottom: 4px;
+        ">${DAY11_RESET_LABEL}</div>
+        <div
+          id="day11CountdownNum"
+          style="
+            font-family: monospace;
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: #c92a2a;
+            line-height: 1.1;
+            margin: 4px 0;
+          "
+        >${String(current).padStart(2, "0")}</div>
+      </div>
+    `;
+
+    day11IntervalId = setInterval(() => {
+      current -= 1;
+      const numEl = document.getElementById("day11CountdownNum");
+      if (numEl) {
+        numEl.textContent = String(Math.max(1, current)).padStart(2, "0");
+      }
+
+      if (current <= 1) {
+        clearDay11Timer();
+        animTimers.push(
+          setTimeout(() => {
+            showResetError();
+          }, 550)
+        );
+      }
+    }, 110);
+  }
+
+  showResetButton();
+}
+
 function showEnvelopeAfterCrossword(item) {
   clearAnimTimers();
 
@@ -1808,6 +2017,10 @@ function renderDayBody(item) {
     renderDay8Match();
   } else if (item.isDay9Safe) {
     renderDay9Safe();
+  } else if (item.isDay10Predictions) {
+    renderDay10Predictions();
+  } else if (item.isDay11LoveReset) {
+    renderDay11LoveReset();
   } else {
     modalTitle.textContent = item.title;
     modalText.textContent = item.text;
