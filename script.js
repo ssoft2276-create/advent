@@ -2,7 +2,7 @@ const CALENDAR_YEAR = 2026;
 const UK_TIMEZONE = "Europe/London";
 const STORAGE_KEY = `advent_squares_1_20_${CALENDAR_YEAR}_uk_warn_v1`;
 const MOON_IMAGE = "images/moon.jpg";
-const VIRGO_HOROSCOPE = "Сегодня звёзды говорят не переходить дорогу на красный цвет..........";
+const VIRGO_HOROSCOPE = "Меркурий в ретрограде, поэтому все дела переносятся на патом, а щас надо пить чай.";
 const WIDE_NUMS = new Set([2, 5, 8, 12, 15, 19]);
 
 const ENVELOPE_SEALED = "images/Sealed.png";
@@ -60,8 +60,8 @@ const DAYS = [
   { num: 8,  unlockDay: 13, color: "sq-cream", pat: "pat-cross",   sqImage: "", sqLabel: "", title: "Окошко №8", text: "", image: "", linkText: "", linkUrl: "", isDay8Match: true },
   { num: 9,  unlockDay: 14, color: "sq-green", pat: "pat-grid",    sqImage: "", sqLabel: "", title: "Взломай сейф", text: "", image: "", linkText: "", linkUrl: "", isDay9Safe: true },
   { num: 10, unlockDay: 15, color: "sq-rust",  pat: "pat-dots",    sqImage: "", sqLabel: "", title: "Выбери своё предсказание на сегодня", text: "", image: "", linkText: "", linkUrl: "", isDay10Predictions: true },
-  { num: 11, unlockDay: 15, color: "sq-cream", pat: "pat-stripes", sqImage: "", sqLabel: "", title: "Сброс нашей любви", text: "", image: "", linkText: "", linkUrl: "", isDay11LoveReset: true },
-  { num: 12, unlockDay: 17, color: "sq-green", pat: "pat-cross",   sqImage: "", sqLabel: "", title: "Окошко №12", text: "Я так делаю, но ты так не делай))", image: "", linkText: "", linkUrl: "" },
+  { num: 11, unlockDay: 16, color: "sq-cream", pat: "pat-stripes", sqImage: "", sqLabel: "", title: "Сброс нашей любви", text: "", image: "", linkText: "", linkUrl: "", isDay11LoveReset: true },
+  { num: 12, unlockDay: 17, color: "sq-green", pat: "pat-cross",   sqImage: "", sqLabel: "", title: "Насколько ты сегодня умничка", text: "", image: "", linkText: "", linkUrl: "", isDay12SmartMeter: true },
   { num: 13, unlockDay: 18, color: "sq-plum",  pat: "pat-dots",    sqImage: "", sqLabel: "", title: "Окошко №13", text: "Я так делаю, но ты так не делай))", image: "", linkText: "", linkUrl: "" },
   { num: 14, unlockDay: 19, color: "sq-cream", pat: "pat-stripes", sqImage: "", sqLabel: "", title: "Окошко №14", text: "Я так делаю, но ты так не делай))", image: "", linkText: "", linkUrl: "" },
   { num: 15, unlockDay: 20, color: "sq-green", pat: "pat-grid",    sqImage: "", sqLabel: "", title: "Окошко №15", text: "Я так делаю, но ты так не делай))", image: "", linkText: "", linkUrl: "" },
@@ -1716,6 +1716,69 @@ function renderDay11LoveReset() {
   showResetButton();
 }
 
+function renderDay12SmartMeter() {
+  modalTitle.textContent = "Насколько ты сегодня умничка";
+  modalText.textContent = "";
+
+  const bonusPercents = [142, 200, 300, 777, 1000, -5, 101, 404];
+  let lastPercent = null;
+
+  modalMedia.innerHTML = `
+    <div style="max-width: 320px; margin: 14px auto 0; text-align: center;">
+      <div
+        id="day12PercentValue"
+        style="
+          font-family: monospace;
+          font-size: 2.4rem;
+          font-weight: 900;
+          color: #c92a2a;
+          line-height: 1.1;
+          min-height: 46px;
+          margin-bottom: 14px;
+        "
+      >—</div>
+
+      <button
+        id="day12MeasureBtn"
+        type="button"
+        class="deal-no-grow"
+        style="
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 100%;
+          padding: 9px 14px;
+          border-radius: 8px;
+          border: 1.5px solid #b8423b;
+          background: #b8423b;
+          color: #fffaf0;
+          font-weight: 700;
+          font-size: 0.9rem;
+          cursor: pointer;
+        "
+      >Проверить уровень</button>
+    </div>
+  `;
+
+  const percentEl = document.getElementById("day12PercentValue");
+  const btnEl = document.getElementById("day12MeasureBtn");
+
+  btnEl.addEventListener("click", () => {
+    let nextPercent;
+    do {
+      if (Math.random() < 0.35) {
+        nextPercent = bonusPercents[Math.floor(Math.random() * bonusPercents.length)];
+      } else {
+        nextPercent = Math.floor(Math.random() * 101);
+      }
+    } while (nextPercent === lastPercent);
+    lastPercent = nextPercent;
+
+    percentEl.textContent = `${nextPercent}%`;
+    btnEl.textContent = "Проверить ещё раз";
+  });
+}
+
 function showEnvelopeAfterCrossword(item) {
   clearAnimTimers();
 
@@ -2021,6 +2084,8 @@ function renderDayBody(item) {
     renderDay10Predictions();
   } else if (item.isDay11LoveReset) {
     renderDay11LoveReset();
+  } else if (item.isDay12SmartMeter) {
+    renderDay12SmartMeter();
   } else {
     modalTitle.textContent = item.title;
     modalText.textContent = item.text;
