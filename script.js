@@ -2,7 +2,7 @@ const CALENDAR_YEAR = 2026;
 const UK_TIMEZONE = "Europe/London";
 const STORAGE_KEY = `advent_squares_1_20_${CALENDAR_YEAR}_uk_warn_v1`;
 const MOON_IMAGE = "images/moon.jpg";
-const VIRGO_HOROSCOPE = "Меркурий в ретрограде, поэтому все дела переносятся на патом, а щас надо пить чай.";
+const VIRGO_HOROSCOPE = "Завтра марс разрешает использовать свои умственные способности на 4%";
 const WIDE_NUMS = new Set([2, 5, 8, 12, 15, 19]);
 
 const ENVELOPE_SEALED = "images/Sealed.png";
@@ -49,6 +49,11 @@ const DAY11_RESET_LABEL = "Сброс нашей любви";
 const DAY11_RESET_ERROR_TITLE = "System invalid";
 const DAY11_RESET_ERROR_TEXT = "я слишком тебя люблю";
 
+const DAY13_SIGN_PROMPT = "Распишись здесь";
+const DAY13_CONTRACT_TEXT =
+  "Настоящим подтверждаю, что обмену, возврату и передаче другим пользователям не подлежу. " +
+  "Обязуюсь служить своей любимой до конца жизни и не делать бубубу.";
+
 const DAYS = [
   { num: 1,  unlockDay: 6,  color: "sq-green", pat: "pat-dots",    sqImage: "", sqLabel: "", title: "Сегодня Миколайчик и к тебе пришел", text: "Ты себя хорошо вел в этом году, так что он тебе принес подарок. Но не радуйся, другие дни будут не такие щедрые. ", image: "", linkText: "", linkUrl: "" },
   { num: 2,  unlockDay: 7,  color: "sq-cream", pat: "pat-grid",    sqImage: "", sqLabel: "", title: "Если ответишь на все вопросы, получишь лям баксов)", text: "", image: "", linkText: "", linkUrl: "", isDay2Quiz: true },
@@ -62,7 +67,7 @@ const DAYS = [
   { num: 10, unlockDay: 15, color: "sq-rust",  pat: "pat-dots",    sqImage: "", sqLabel: "", title: "Выбери своё предсказание на сегодня", text: "", image: "", linkText: "", linkUrl: "", isDay10Predictions: true },
   { num: 11, unlockDay: 16, color: "sq-cream", pat: "pat-stripes", sqImage: "", sqLabel: "", title: "Сброс нашей любви", text: "", image: "", linkText: "", linkUrl: "", isDay11LoveReset: true },
   { num: 12, unlockDay: 17, color: "sq-green", pat: "pat-cross",   sqImage: "", sqLabel: "", title: "Насколько ты сегодня умничка", text: "", image: "", linkText: "", linkUrl: "", isDay12SmartMeter: true },
-  { num: 13, unlockDay: 18, color: "sq-plum",  pat: "pat-dots",    sqImage: "", sqLabel: "", title: "Окошко №13", text: "Я так делаю, но ты так не делай))", image: "", linkText: "", linkUrl: "" },
+  { num: 13, unlockDay: 18, color: "sq-plum",  pat: "pat-dots",    sqImage: "", sqLabel: "", title: "Контракт", text: "", image: "", linkText: "", linkUrl: "", isDay13Contract: true },
   { num: 14, unlockDay: 19, color: "sq-cream", pat: "pat-stripes", sqImage: "", sqLabel: "", title: "Окошко №14", text: "Я так делаю, но ты так не делай))", image: "", linkText: "", linkUrl: "" },
   { num: 15, unlockDay: 20, color: "sq-green", pat: "pat-grid",    sqImage: "", sqLabel: "", title: "Окошко №15", text: "Я так делаю, но ты так не делай))", image: "", linkText: "", linkUrl: "" },
   { num: 16, unlockDay: 21, color: "sq-rust",  pat: "pat-cross",   sqImage: "", sqLabel: "", title: "Окошко №16", text: "Я так делаю, но ты так не делай))", image: "", linkText: "", linkUrl: "" },
@@ -1779,6 +1784,187 @@ function renderDay12SmartMeter() {
   });
 }
 
+function renderDay13Contract() {
+  modalTitle.textContent = "";
+  modalText.textContent = "";
+
+  let signedDataUrl = "";
+  let isSubmitted = false;
+
+  function drawView() {
+    const textColor = isSubmitted ? "#3d1814" : "#fefaee";
+
+    modalMedia.innerHTML = `
+      <div style="max-width: 340px; margin: 4px auto 0; text-align: center;">
+        <p style="
+          margin: 0 0 10px;
+          font-family: Georgia, 'Times New Roman', serif;
+          font-size: 0.88rem;
+          font-weight: 700;
+          line-height: 1.45;
+          color: ${textColor};
+        ">${DAY13_CONTRACT_TEXT}</p>
+
+        ${
+          !isSubmitted
+            ? `
+              <div style="
+                width: 260px;
+                margin: 0 auto 10px;
+                padding: 8px;
+                border: 1.5px dashed #b8423b;
+                border-radius: 10px;
+                background: rgba(255, 250, 240, 0.45);
+                box-sizing: border-box;
+              ">
+                <div style="
+                  font-size: 0.76rem;
+                  font-weight: 700;
+                  color: #9e2d27;
+                  margin-bottom: 4px;
+                ">${DAY13_SIGN_PROMPT}</div>
+
+                <canvas
+                  id="day13SignCanvas"
+                  width="240"
+                  height="110"
+                  class="deal-no-grow"
+                  style="
+                    display: block;
+                    width: 240px;
+                    height: 110px;
+                    margin: 0 auto;
+                    background: transparent;
+                    border: none;
+                    outline: none;
+                    cursor: crosshair;
+                    touch-action: none;
+                  "
+                ></canvas>
+              </div>
+
+              <div style="display: flex; gap: 8px; max-width: 260px; margin: 0 auto;">
+                <button
+                  id="day13ClearBtn"
+                  type="button"
+                  class="deal-no-grow"
+                  style="
+                    flex: 1 1 0;
+                    padding: 8px 10px;
+                    border-radius: 8px;
+                    border: 1.5px solid #b8423b;
+                    background: #fffaf0;
+                    color: #3d1814;
+                    font-weight: 700;
+                    font-size: 0.84rem;
+                    cursor: pointer;
+                  "
+                >Стереть</button>
+
+                <button
+                  id="day13DoneBtn"
+                  type="button"
+                  class="deal-no-grow"
+                  style="
+                    flex: 1 1 0;
+                    padding: 8px 10px;
+                    border-radius: 8px;
+                    border: 1.5px solid #b8423b;
+                    background: #b8423b;
+                    color: #fffaf0;
+                    font-weight: 700;
+                    font-size: 0.84rem;
+                    cursor: pointer;
+                  "
+                >Готово</button>
+              </div>
+            `
+            : `
+              <img
+                src="${signedDataUrl}"
+                alt="Подпись"
+                style="
+                  display: block;
+                  width: 240px;
+                  height: 110px;
+                  object-fit: contain;
+                  margin: 6px auto 0;
+                  border: none;
+                  outline: none;
+                  box-shadow: none;
+                "
+              />
+            `
+        }
+      </div>
+    `;
+
+    if (!isSubmitted) {
+      const canvas = document.getElementById("day13SignCanvas");
+      const clearBtn = document.getElementById("day13ClearBtn");
+      const doneBtn = document.getElementById("day13DoneBtn");
+      const ctx = canvas.getContext("2d");
+
+      ctx.strokeStyle = "#3d1814";
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      let drawing = false;
+      let lastPt = null;
+
+      function getPt(e) {
+        const r = canvas.getBoundingClientRect();
+        return {
+          x: ((e.clientX - r.left) / Math.max(1, r.width)) * canvas.width,
+          y: ((e.clientY - r.top) / Math.max(1, r.height)) * canvas.height
+        };
+      }
+
+      canvas.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        drawing = true;
+        canvas.setPointerCapture(e.pointerId);
+        lastPt = getPt(e);
+        ctx.beginPath();
+        ctx.arc(lastPt.x, lastPt.y, 1.3, 0, Math.PI * 2);
+        ctx.fillStyle = "#3d1814";
+        ctx.fill();
+      });
+
+      canvas.addEventListener("pointermove", (e) => {
+        if (!drawing) return;
+        const pt = getPt(e);
+        ctx.beginPath();
+        ctx.moveTo(lastPt.x, lastPt.y);
+        ctx.lineTo(pt.x, pt.y);
+        ctx.stroke();
+        lastPt = pt;
+      });
+
+      function stopDraw() {
+        drawing = false;
+        lastPt = null;
+      }
+
+      canvas.addEventListener("pointerup", stopDraw);
+      canvas.addEventListener("pointercancel", stopDraw);
+
+      clearBtn.addEventListener("click", () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      });
+
+      doneBtn.addEventListener("click", () => {
+        signedDataUrl = canvas.toDataURL("image/png");
+        isSubmitted = true;
+        drawView();
+      });
+    }
+  }
+
+  drawView();
+}
+
 function showEnvelopeAfterCrossword(item) {
   clearAnimTimers();
 
@@ -2086,6 +2272,8 @@ function renderDayBody(item) {
     renderDay11LoveReset();
   } else if (item.isDay12SmartMeter) {
     renderDay12SmartMeter();
+  } else if (item.isDay13Contract) {
+    renderDay13Contract();
   } else {
     modalTitle.textContent = item.title;
     modalText.textContent = item.text;
