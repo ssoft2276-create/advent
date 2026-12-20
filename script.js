@@ -54,6 +54,36 @@ const DAY13_CONTRACT_TEXT =
   "Настоящим подтверждаю, что обмену, возврату и передаче другим пользователям не подлежу. " +
   "Обязуюсь служить своей любимой до конца жизни и не делать бубубу.";
 
+const DAY15_BALL_ANSWERS = [
+  "Да, но только если я согласна",
+  "Спроси у меня, я лучше знаю",
+  "Без шансов, даже не пытайся",
+  "Сначала попей чай и подумай",
+  "Звёзды говорят: иди нахуй",
+  "Отказано",
+  "Скорее да, чем нет",
+  "Ошибка 404"
+];
+
+const DAY16_TARGET_SCORE = 12;
+const DAY17_FACTS = [
+  { text: "Я люблю тебя", isTrue: true, note: "Ну конечно люблю" },
+  { text: "Я добровольно отказалась от сладкого на год", isTrue: false, note: "Я бы вскрылась нахуй" },
+  { text: "Я злопамятная", isTrue: true, note: "Ну конечно))" },
+  { text: "Я никогда не делаю скриншоты наших переписок", isTrue: false, note: "Ложь, коллекция растёт)" }
+];
+const DAY18_PUZZLE_IMAGE = "images/day18-puzzle.jpg";
+
+const DAY19_BORED_TASKS = [
+  "Скинь мне фотку того, что прямо сейчас перед тобой",
+  "Напиши 3 причины по которым я умничка",
+  "Запиши кружок",
+  "Придумай обызвательство мне",
+  "Попей водички"
+];
+const DAY20_SNAKE_TARGET = 8;
+const DAY20_SNAKE_SECRET = "Умничка. Дарю тебе желание";
+
 const DAYS = [
   { num: 1,  unlockDay: 6,  color: "sq-green", pat: "pat-dots",    sqImage: "", sqLabel: "", title: "Сегодня Миколайчик и к тебе пришел", text: "Ты себя хорошо вел в этом году, так что он тебе принес подарок. Но не радуйся, другие дни будут не такие щедрые. ", image: "", linkText: "", linkUrl: "" },
   { num: 2,  unlockDay: 7,  color: "sq-cream", pat: "pat-grid",    sqImage: "", sqLabel: "", title: "Если ответишь на все вопросы, получишь лям баксов)", text: "", image: "", linkText: "", linkUrl: "", isDay2Quiz: true },
@@ -68,13 +98,13 @@ const DAYS = [
   { num: 11, unlockDay: 16, color: "sq-cream", pat: "pat-stripes", sqImage: "", sqLabel: "", title: "Сброс нашей любви", text: "", image: "", linkText: "", linkUrl: "", isDay11LoveReset: true },
   { num: 12, unlockDay: 17, color: "sq-green", pat: "pat-cross",   sqImage: "", sqLabel: "", title: "Насколько ты сегодня умничка", text: "", image: "", linkText: "", linkUrl: "", isDay12SmartMeter: true },
   { num: 13, unlockDay: 18, color: "sq-plum",  pat: "pat-dots",    sqImage: "", sqLabel: "", title: "Контракт", text: "", image: "", linkText: "", linkUrl: "", isDay13Contract: true },
-  { num: 14, unlockDay: 19, color: "sq-cream", pat: "pat-stripes", sqImage: "", sqLabel: "", title: "Окошко №14", text: "Я так делаю, но ты так не делай))", image: "", linkText: "", linkUrl: "" },
-  { num: 15, unlockDay: 20, color: "sq-green", pat: "pat-grid",    sqImage: "", sqLabel: "", title: "Окошко №15", text: "Я так делаю, но ты так не делай))", image: "", linkText: "", linkUrl: "" },
-  { num: 16, unlockDay: 21, color: "sq-rust",  pat: "pat-cross",   sqImage: "", sqLabel: "", title: "Окошко №16", text: "Я так делаю, но ты так не делай))", image: "", linkText: "", linkUrl: "" },
-  { num: 17, unlockDay: 22, color: "sq-green", pat: "pat-stripes", sqImage: "", sqLabel: "", title: "Окошко №17", text: "Я так делаю, но ты так не делай))", image: "", linkText: "", linkUrl: "" },
-  { num: 18, unlockDay: 23, color: "sq-plum",  pat: "pat-grid",    sqImage: "", sqLabel: "", title: "Окошко №18", text: "Я так делаю, но ты так не делай))", image: "", linkText: "", linkUrl: "" },
-  { num: 19, unlockDay: 24, color: "sq-cream", pat: "pat-dots",    sqImage: "", sqLabel: "", title: "Окошко №19", text: "Я так делаю, но ты так не делай))", image: "", linkText: "", linkUrl: "" },
-  { num: 20, unlockDay: 25, color: "sq-green", pat: "pat-cross",   sqImage: "", sqLabel: "", title: "Окошко №20", text: "Я так делаю, но ты так не делай))", image: "", linkText: "", linkUrl: "" }
+  { num: 14, unlockDay: 19, color: "sq-cream", pat: "pat-stripes", sqImage: "", sqLabel: "", title: "Капча", text: "", image: "", linkText: "", linkUrl: "", isDay14Captcha: true },
+  { num: 15, unlockDay: 20, color: "sq-green", pat: "pat-grid",    sqImage: "", sqLabel: "", title: "Магический шар", text: "", image: "", linkText: "", linkUrl: "", isDay15MagicBall: true },
+  { num: 16, unlockDay: 21, color: "sq-rust",  pat: "pat-cross",   sqImage: "", sqLabel: "", title: "Лови сердечки", text: "", image: "", linkText: "", linkUrl: "", isDay16CatchHearts: true },
+  { num: 17, unlockDay: 22, color: "sq-green", pat: "pat-stripes", sqImage: "", sqLabel: "", title: "Правда или ложь", text: "", image: "", linkText: "", linkUrl: "", isDay17TruthOrLie: true },
+  { num: 18, unlockDay: 23, color: "sq-plum",  pat: "pat-grid",    sqImage: "", sqLabel: "", title: "Пазл из фотки", text: "", image: "", linkText: "", linkUrl: "", isDay18Puzzle: true },
+  { num: 19, unlockDay: 24, color: "sq-cream", pat: "pat-dots",    sqImage: "", sqLabel: "", title: "Нажми, если скучно", text: "", image: "", linkText: "", linkUrl: "", isDay19BoredButton: true },
+  { num: 20, unlockDay: 25, color: "sq-green", pat: "pat-cross",   sqImage: "", sqLabel: "", title: "Змейка с сюрпризом", text: "", image: "", linkText: "", linkUrl: "", isDay20Snake: true }
 ];
 
 const SHUFFLED_ORDER = (() => {
@@ -1965,6 +1995,589 @@ function renderDay13Contract() {
   drawView();
 }
 
+function renderDay14Captcha() {
+  modalTitle.textContent = "Докажи, что ты не робот";
+  modalText.textContent = "";
+
+  const captchaWord = "Я_пРоСпАл_Но_Я_лЮбЛю";
+  let step = 1;
+
+  function drawStep(errorMsg = "") {
+    if (step === 1) {
+      modalMedia.innerHTML = `
+        <div style="max-width: 340px; margin: 6px auto 0; text-align: center;">
+          <p style="font-size: 0.8rem; color: #5b2822; margin-bottom: 8px;">
+            Этап 1 из 3. Перепиши текст <b>точью-в-точь</b> (учитывая большие и маленькие буквы):
+          </p>
+          <div style="
+            padding: 10px 12px;
+            margin-bottom: 10px;
+            border: 1.5px dashed #b8423b;
+            border-radius: 8px;
+            background: rgba(184, 66, 59, 0.08);
+            font-family: monospace;
+            font-size: 0.96rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: #3d1814;
+            transform: rotate(-1.5deg);
+            user-select: none;
+            text-decoration: line-through rgba(184, 66, 59, 0.45);
+          ">${captchaWord}</div>
+
+          <input
+            id="day14Input"
+            type="text"
+            autocomplete="off"
+            placeholder="Введи сюда..."
+            class="deal-no-grow"
+            style="
+              width: 100%;
+              box-sizing: border-box;
+              padding: 8px 10px;
+              border-radius: 8px;
+              border: 1.5px solid #b8423b;
+              background: #fffaf0;
+              color: #3d1814;
+              font-size: 0.88rem;
+              text-align: center;
+            "
+          />
+
+          <button
+            id="day14CheckBtn"
+            type="button"
+            class="deal-no-grow"
+            style="
+              width: 100%;
+              margin-top: 8px;
+              padding: 9px 14px;
+              border-radius: 8px;
+              border: 1.5px solid #b8423b;
+              background: #b8423b;
+              color: #fffaf0;
+              font-weight: 700;
+              font-size: 0.88rem;
+              cursor: pointer;
+            "
+          >Проверить</button>
+
+          <p style="min-height: 18px; margin-top: 6px; font-size: 0.8rem; font-weight: 700; color: #9e2d27;">${errorMsg}</p>
+        </div>
+      `;
+
+      document.getElementById("day14CheckBtn").addEventListener("click", () => {
+        const val = document.getElementById("day14Input").value.trim();
+        if (val === captchaWord) {
+          step = 2;
+          drawStep();
+        } else {
+          drawStep("Ошибка. Ты точно не бот? Проверь регистр и подчёркивания.");
+        }
+      });
+      return;
+    }
+
+    if (step === 2) {
+      modalMedia.innerHTML = `
+        <div style="max-width: 340px; margin: 6px auto 0; text-align: center;">
+          <p style="font-size: 0.8rem; color: #5b2822; margin-bottom: 8px;">
+            Этап 2 из 3. Проверка на интеллект:
+          </p>
+          <p style="font-size: 0.94rem; font-weight: 700; color: #3d1814; margin-bottom: 10px; line-height: 1.35;">
+            Если ты обгонишь того, кто бежит вторым, на каком месте ты окажешься? (цифрой)
+          </p>
+
+          <input
+            id="day14Input"
+            type="text"
+            autocomplete="off"
+            placeholder="Введи цифру..."
+            class="deal-no-grow"
+            style="
+              width: 100%;
+              box-sizing: border-box;
+              padding: 8px 10px;
+              border-radius: 8px;
+              border: 1.5px solid #b8423b;
+              background: #fffaf0;
+              color: #3d1814;
+              font-size: 0.92rem;
+              text-align: center;
+            "
+          />
+
+          <button
+            id="day14CheckBtn"
+            type="button"
+            class="deal-no-grow"
+            style="
+              width: 100%;
+              margin-top: 8px;
+              padding: 9px 14px;
+              border-radius: 8px;
+              border: 1.5px solid #b8423b;
+              background: #b8423b;
+              color: #fffaf0;
+              font-weight: 700;
+              font-size: 0.88rem;
+              cursor: pointer;
+            "
+          >Проверить</button>
+
+          <p style="min-height: 18px; margin-top: 6px; font-size: 0.8rem; font-weight: 700; color: #9e2d27;">${errorMsg}</p>
+        </div>
+      `;
+
+      document.getElementById("day14CheckBtn").addEventListener("click", () => {
+        const val = document.getElementById("day14Input").value.trim().toLowerCase();
+        if (val === "2" || val === "второе" || val === "втором") {
+          step = 3;
+          drawStep();
+        } else {
+          drawStep("Мимо. Подумай головой, а не как робот.");
+        }
+      });
+      return;
+    }
+
+    if (step === 3) {
+      modalMedia.innerHTML = `
+        <div style="max-width: 340px; margin: 6px auto 0; text-align: center;">
+          <p style="font-size: 0.8rem; color: #5b2822; margin-bottom: 8px;">
+            Этап 3 из 3. Последняя проверка:
+          </p>
+          <p style="font-size: 0.94rem; font-weight: 700; color: #3d1814; margin-bottom: 10px; line-height: 1.35;">
+            Напиши фразу, которая доказывает, что ты живой человек, а не нейросеть:
+          </p>
+
+          <input
+            id="day14Input"
+            type="text"
+            autocomplete="off"
+            placeholder="Подсказка: кто всегда прав?"
+            class="deal-no-grow"
+            style="
+              width: 100%;
+              box-sizing: border-box;
+              padding: 8px 10px;
+              border-radius: 8px;
+              border: 1.5px solid #b8423b;
+              background: #fffaf0;
+              color: #3d1814;
+              font-size: 0.88rem;
+              text-align: center;
+            "
+          />
+
+          <button
+            id="day14CheckBtn"
+            type="button"
+            class="deal-no-grow"
+            style="
+              width: 100%;
+              margin-top: 8px;
+              padding: 9px 14px;
+              border-radius: 8px;
+              border: 1.5px solid #b8423b;
+              background: #b8423b;
+              color: #fffaf0;
+              font-weight: 700;
+              font-size: 0.88rem;
+              cursor: pointer;
+            "
+          >Подтвердить</button>
+
+          <p style="min-height: 18px; margin-top: 6px; font-size: 0.8rem; font-weight: 700; color: #9e2d27;">${errorMsg}</p>
+        </div>
+      `;
+
+      document.getElementById("day14CheckBtn").addEventListener("click", () => {
+        const val = document.getElementById("day14Input").value.trim().toLowerCase();
+        if (val.includes("ты прав") || val.includes("ты всегда прав")) {
+          step = 4;
+          drawStep();
+        } else {
+          drawStep("Неубедительно. Попробуй написать «ты права».");
+        }
+      });
+      return;
+    }
+
+    modalTitle.textContent = "Проверка пройдена";
+    modalMedia.innerHTML = `
+      <div style="max-width: 340px; margin: 12px auto 0; text-align: center;">
+        <p style="font-size: 0.9rem; line-height: 1.45; color: #3d1814;">
+          Поздравляю, ты успешно доказал, что ты человек (и что я всегда права). Заслужил обнимашку.
+        </p>
+      </div>
+    `;
+  }
+
+  drawStep();
+}
+
+function renderDay15MagicBall() {
+  modalTitle.textContent = "Магический шар";
+  modalText.textContent = "Задай вопрос вслух и потряси шар";
+
+  let lastIndex = -1;
+  let isShaking = false;
+
+  modalMedia.innerHTML = `
+    <div style="max-width: 320px; margin: 8px auto 0; text-align: center;">
+      <style>
+        @keyframes day15BallShake {
+          0%, 100% { transform: translate(0, 0) rotate(0deg); }
+          20% { transform: translate(-6px, -4px) rotate(-5deg); }
+          40% { transform: translate(6px, 3px) rotate(5deg); }
+          60% { transform: translate(-5px, 4px) rotate(-4deg); }
+          80% { transform: translate(5px, -2px) rotate(3deg); }
+        }
+        .day15-ball-shake {
+          animation: day15BallShake 0.45s ease-in-out;
+        }
+      </style>
+
+      <div
+        id="day15Ball"
+        role="button"
+        tabindex="0"
+        aria-label="Потрясти магический шар"
+        class="deal-no-grow"
+        style="
+          position: relative;
+          width: 176px;
+          height: 176px;
+          margin: 0 auto 14px;
+          border-radius: 50%;
+          background: radial-gradient(circle at 32% 26%, #6e2624 0%, #341010 58%, #160505 100%);
+          box-shadow: 0 12px 24px rgba(0, 0, 0, 0.35), inset 0 -10px 18px rgba(0, 0, 0, 0.55);
+          cursor: pointer;
+          user-select: none;
+        "
+      >
+        <div style="
+          position: absolute;
+          top: 16px;
+          left: 28px;
+          width: 48px;
+          height: 22px;
+          border-radius: 50%;
+          background: rgba(255, 250, 240, 0.22);
+          transform: rotate(-28deg);
+          pointer-events: none;
+        "></div>
+      </div>
+
+      <button
+        id="day15BallBtn"
+        type="button"
+        class="deal-no-grow"
+        style="
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 100%;
+          padding: 9px 14px;
+          border-radius: 8px;
+          border: 1.5px solid #b8423b;
+          background: #b8423b;
+          color: #fffaf0;
+          font-weight: 700;
+          font-size: 0.88rem;
+          cursor: pointer;
+        "
+      >Потрясти</button>
+
+      <p
+        id="day15BallAnswer"
+        style="
+          min-height: 24px;
+          margin: 12px 0 0;
+          font-family: Georgia, 'Times New Roman', serif;
+          font-size: 0.96rem;
+          font-weight: 700;
+          line-height: 1.4;
+          color: #3d1814;
+        "
+      ></p>
+    </div>
+  `;
+
+  const ballEl = document.getElementById("day15Ball");
+  const answerEl = document.getElementById("day15BallAnswer");
+  const btnEl = document.getElementById("day15BallBtn");
+
+  function pickNextAnswer() {
+    if (DAY15_BALL_ANSWERS.length === 1) return DAY15_BALL_ANSWERS[0];
+    let idx = Math.floor(Math.random() * DAY15_BALL_ANSWERS.length);
+    if (idx === lastIndex) {
+      idx = (idx + 1) % DAY15_BALL_ANSWERS.length;
+    }
+    lastIndex = idx;
+    return DAY15_BALL_ANSWERS[idx];
+  }
+
+  function shakeBall() {
+    if (isShaking || !ballEl || !answerEl) return;
+    isShaking = true;
+
+    answerEl.textContent = "…";
+
+    ballEl.classList.remove("day15-ball-shake");
+    void ballEl.offsetWidth;
+    ballEl.classList.add("day15-ball-shake");
+
+    animTimers.push(
+      setTimeout(() => {
+        answerEl.textContent = pickNextAnswer();
+        ballEl.classList.remove("day15-ball-shake");
+        isShaking = false;
+      }, 460)
+    );
+  }
+
+  ballEl.addEventListener("click", shakeBall);
+  ballEl.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      shakeBall();
+    }
+  });
+  btnEl.addEventListener("click", shakeBall);
+}
+
+function renderDay16CatchHearts() {
+  modalTitle.textContent = "Лови сердечки";
+  modalText.textContent = `Собери ${DAY16_TARGET_SCORE} ♥, избегай 🥦`;
+  modalMedia.innerHTML = `
+    <div style="max-width:340px;margin:4px auto 0;text-align:center;">
+      <div style="display:flex;justify-content:space-between;font-weight:800;font-size:0.86rem;margin-bottom:6px;">
+        <span>Счёт: <span id="day16Score">0</span>/${DAY16_TARGET_SCORE}</span>
+        <button id="day16Restart" type="button" class="deal-no-grow" style="border:1px solid #b8423b;background:#fffaf0;border-radius:6px;padding:2px 8px;cursor:pointer;">Рестарт</button>
+      </div>
+      <canvas id="day16Canvas" width="320" height="230" class="deal-no-grow" style="width:100%;border-radius:10px;border:1.5px solid #b8423b;background:#fffaf0;touch-action:none;"></canvas>
+      <p id="day16Msg" style="min-height:20px;margin-top:6px;font-weight:700;color:#9e2d27;"></p>
+    </div>
+  `;
+  const canvas = document.getElementById("day16Canvas");
+  const ctx = canvas.getContext("2d");
+  let score = 0, done = false, lastSpawn = 0, rafId = null;
+  const items = [];
+
+  const start = () => {
+    if (rafId) cancelAnimationFrame(rafId);
+    score = 0; done = false; items.length = 0;
+    document.getElementById("day16Score").textContent = "0";
+    document.getElementById("day16Msg").textContent = "";
+    const loop = (t) => {
+      if (done || !modalBackdrop.classList.contains("is-open")) return;
+      if (t - lastSpawn > 620) {
+        lastSpawn = t;
+        items.push({ x: 24 + Math.random() * (canvas.width - 48), y: -20, vy: 1.7 + Math.random() * 1.4, bad: Math.random() < 0.28 });
+      }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.font = "26px serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      for (let i = items.length - 1; i >= 0; i--) {
+        const it = items[i]; it.y += it.vy;
+        ctx.fillText(it.bad ? "🥦" : "♥", it.x, it.y);
+        if (it.y > canvas.height + 24) items.splice(i, 1);
+      }
+      rafId = requestAnimationFrame(loop);
+    };
+    rafId = requestAnimationFrame(loop);
+  };
+
+  canvas.addEventListener("pointerdown", (e) => {
+    if (done) return;
+    const r = canvas.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width) * canvas.width;
+    const y = ((e.clientY - r.top) / r.height) * canvas.height;
+    for (let i = items.length - 1; i >= 0; i--) {
+      const it = items[i];
+      if (Math.hypot(it.x - x, it.y - y) < 26) {
+        items.splice(i, 1);
+        score = it.bad ? Math.max(0, score - 2) : score + 1;
+        document.getElementById("day16Score").textContent = String(score);
+        if (score >= DAY16_TARGET_SCORE) {
+          done = true;
+          document.getElementById("day16Msg").textContent = "Поймал. Умничка <3";
+        }
+        break;
+      }
+    }
+  });
+  document.getElementById("day16Restart").addEventListener("click", start);
+  start();
+}
+
+function renderDay17TruthOrLie() {
+  modalTitle.textContent = "Правда или ложь про меня";
+  modalText.textContent = "";
+  let idx = 0, okCount = 0;
+
+  const draw = () => {
+    if (idx >= DAY17_FACTS.length) {
+      modalMedia.innerHTML = `<div style="text-align:center;margin-top:10px;"><p style="font-weight:800;font-size:1rem;">Результат: ${okCount}/${DAY17_FACTS.length}</p><p style="font-size:0.86rem;">Я в тебе и не сомневалась.</p></div>`;
+      return;
+    }
+    const f = DAY17_FACTS[idx];
+    modalMedia.innerHTML = `
+      <div style="max-width:340px;margin:6px auto 0;text-align:center;">
+        <div style="font-size:0.78rem;color:#9e2d27;font-weight:700;">Факт ${idx + 1} из ${DAY17_FACTS.length}</div>
+        <p style="font-weight:700;margin:8px 0 12px;color:#3d1814;">${f.text}</p>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="day17-btn deal-no-grow" data-v="1" style="flex:1;padding:9px;border-radius:8px;border:1.5px solid #b8423b;background:#b8423b;color:#fffaf0;font-weight:700;cursor:pointer;">Правда</button>
+          <button type="button" class="day17-btn deal-no-grow" data-v="0" style="flex:1;padding:9px;border-radius:8px;border:1.5px solid #b8423b;background:#fffaf0;color:#3d1814;font-weight:700;cursor:pointer;">Ложь</button>
+        </div>
+        <p id="day17Note" style="min-height:22px;margin-top:8px;font-size:0.82rem;font-weight:700;color:#3d1814;"></p>
+      </div>
+    `;
+    modalMedia.querySelectorAll(".day17-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const pick = btn.dataset.v === "1";
+        if (pick === f.isTrue) okCount += 1;
+        document.getElementById("day17Note").textContent = `${pick === f.isTrue ? "✓" : "✕"} ${f.note}`;
+        animTimers.push(setTimeout(() => { idx += 1; draw(); }, 1100));
+      });
+    });
+  };
+  draw();
+}
+
+function renderDay18Puzzle() {
+  modalTitle.textContent = "Пазл из фотки";
+  modalText.textContent = "Тыкай по двум кусочкам, чтобы поменять их местами";
+  const order = shuffleArray([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+  let sel = null;
+
+  const draw = () => {
+    const solved = order.every((v, i) => v === i);
+    modalMedia.innerHTML = `
+      <div style="max-width:270px;margin:6px auto 0;text-align:center;">
+        <div style="display:grid;grid-template-columns:repeat(3,86px);gap:3px;justify-content:center;">
+          ${order.map((tile, i) => {
+            const bx = -(tile % 3) * 86;
+            const by = -Math.floor(tile / 3) * 86;
+            return `
+              <button
+                type="button"
+                class="day18-tile deal-no-grow"
+                data-i="${i}"
+                style="
+                  position:relative;
+                  overflow:hidden;
+                  width:86px;
+                  height:86px;
+                  padding:0;
+                  border:2px solid ${sel === i ? "#d93829" : "#b8423b"};
+                  border-radius:6px;
+                  background:#fffaf0;
+                  cursor:pointer;
+                "
+              >
+                <img
+                  src="${DAY18_PUZZLE_IMAGE}"
+                  alt=""
+                  style="
+                    position:absolute;
+                    left:${bx}px;
+                    top:${by}px;
+                    width:258px;
+                    height:auto;
+                    min-height:258px;
+                    max-width:none;
+                    object-fit:cover;
+                    pointer-events:none;
+                  "
+                />
+              </button>
+            `;
+          }).join("")}
+        </div>
+        <p style="min-height:20px;margin-top:8px;font-weight:700;color:#4d7c5b;">${solved ? "Красота." : ""}</p>
+      </div>
+    `;
+    modalMedia.querySelectorAll(".day18-tile").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const i = Number(btn.dataset.i);
+        if (sel === null) { sel = i; draw(); return; }
+        [order[sel], order[i]] = [order[i], order[sel]];
+        sel = null;
+        draw();
+      });
+    });
+  };
+  draw();
+}
+
+
+
+function renderDay19BoredButton() {
+  modalTitle.textContent = "Нажми, если скучно";
+  modalText.textContent = "";
+  let clicks = 0;
+  modalMedia.innerHTML = `
+    <div style="max-width:330px;margin:10px auto 0;text-align:center;">
+      <button id="day19Btn" type="button" class="deal-no-grow" style="width:100%;padding:10px 14px;border-radius:8px;border:1.5px solid #b8423b;background:#b8423b;color:#fffaf0;font-weight:700;cursor:pointer;">Дать задание</button>
+      <p id="day19Task" style="min-height:42px;margin-top:12px;font-family:Georgia,serif;font-weight:700;color:#3d1814;"></p>
+      <div style="font-size:0.78rem;color:#5b2822;">Нажатий: <span id="day19Count">0</span></div>
+    </div>
+  `;
+  document.getElementById("day19Btn").addEventListener("click", () => {
+    clicks += 1;
+    document.getElementById("day19Count").textContent = String(clicks);
+    document.getElementById("day19Task").textContent = DAY19_BORED_TASKS[Math.floor(Math.random() * DAY19_BORED_TASKS.length)];
+  });
+}
+
+function renderDay20Snake() {
+  modalTitle.textContent = "Змейка с сюрпризом";
+  modalText.textContent = `Собери ${DAY20_SNAKE_TARGET} яблок (стрелки на клавиатуре)`;
+  modalMedia.innerHTML = `
+    <div style="max-width:300px;margin:4px auto 0;text-align:center;">
+      <div style="font-weight:800;font-size:0.84rem;margin-bottom:4px;">Очки: <span id="day20Score">0</span>/${DAY20_SNAKE_TARGET}</div>
+      <canvas id="day20Canvas" width="240" height="240" class="deal-no-grow" style="border:1.5px solid #b8423b;border-radius:8px;background:#fffaf0;"></canvas>
+      <p id="day20Msg" style="min-height:24px;margin-top:6px;font-weight:700;color:#3d1814;"></p>
+    </div>
+  `;
+  const size = 12, cell = 20, ctx = document.getElementById("day20Canvas").getContext("2d");
+  let snake = [{ x: 5, y: 6 }], dir = { x: 1, y: 0 }, score = 0, won = false;
+  const randFood = () => ({ x: Math.floor(Math.random() * size), y: Math.floor(Math.random() * size) });
+  let food = randFood();
+
+  const onKey = (e) => {
+    const map = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
+    const m = map[e.key];
+    if (m && (m[0] !== -dir.x || m[1] !== -dir.y)) { e.preventDefault(); dir = { x: m[0], y: m[1] }; }
+  };
+  document.addEventListener("keydown", onKey);
+
+  const timerId = setInterval(() => {
+    if (won || !modalBackdrop.classList.contains("is-open")) {
+      document.removeEventListener("keydown", onKey);
+      clearInterval(timerId);
+      return;
+    }
+    const head = { x: (snake[0].x + dir.x + size) % size, y: (snake[0].y + dir.y + size) % size };
+    if (snake.some((p) => p.x === head.x && p.y === head.y)) snake = [head];
+    else snake.unshift(head);
+    if (head.x === food.x && head.y === food.y) {
+      score += 1;
+      document.getElementById("day20Score").textContent = String(score);
+      food = randFood();
+      if (score >= DAY20_SNAKE_TARGET) {
+        won = true;
+        document.getElementById("day20Msg").textContent = DAY20_SNAKE_SECRET;
+      }
+    } else snake.pop();
+    ctx.clearRect(0, 0, 240, 240);
+    ctx.fillStyle = "#c92a2a"; ctx.fillRect(food.x * cell + 3, food.y * cell + 3, cell - 6, cell - 6);
+    ctx.fillStyle = "#4d7c5b"; snake.forEach((p) => ctx.fillRect(p.x * cell + 1, p.y * cell + 1, cell - 2, cell - 2));
+  }, 170);
+}
+
 function showEnvelopeAfterCrossword(item) {
   clearAnimTimers();
 
@@ -2274,6 +2887,20 @@ function renderDayBody(item) {
     renderDay12SmartMeter();
   } else if (item.isDay13Contract) {
     renderDay13Contract();
+  } else if (item.isDay14Captcha) {
+    renderDay14Captcha();
+  } else if (item.isDay15MagicBall) {
+    renderDay15MagicBall();
+  } else if (item.isDay16CatchHearts) {
+    renderDay16CatchHearts();
+  } else if (item.isDay17TruthOrLie) {
+    renderDay17TruthOrLie();
+  } else if (item.isDay18Puzzle) {
+    renderDay18Puzzle();
+  } else if (item.isDay19BoredButton) {
+    renderDay19BoredButton();
+  } else if (item.isDay20Snake) {
+    renderDay20Snake();
   } else {
     modalTitle.textContent = item.title;
     modalText.textContent = item.text;
